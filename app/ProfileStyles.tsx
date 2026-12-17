@@ -51,8 +51,8 @@
 .candidate-recommendation-pill.do-not-proceed{background:#fdebef;color:#b72f55}
 .candidate-recommendation-pill.pending{background:#f2f0f6;color:#83798d;font-weight:500}
 .candidate-table{min-width:1180px}
-.recruitment-tab-count{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:6px;background:#f1edf6;color:#7d6c90;font-size:12px}
-.recruitment-page-tabs button.active .recruitment-tab-count{background:#ffffff30;color:#fff}
+.recruitment-tab-count{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:6px;background:#DDD2FE;color:#5B21B6;font-size:12px}
+.recruitment-page-tabs button.active .recruitment-tab-count{background:#DDD2FE;color:#5B21B6}
 @media(max-width:1050px){.profile-overview-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.profile-overview{padding:16px}.profile-overview-heading{align-items:flex-start}.profile-overview-grid{grid-template-columns:1fr}}
 `;

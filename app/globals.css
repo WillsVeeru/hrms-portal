@@ -498,3 +498,77 @@ nav>button.nav-active .nav-dot{background:#c9b1ff}
 .sidebar-collapsed .sidebar .nav-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.sidebar-collapsed .sidebar nav>button,.sidebar-collapsed .sidebar .bottom-link{justify-content:center;gap:0;width:50px;min-height:44px;margin:3px 0;padding:10px}.sidebar-collapsed .sidebar nav>button>svg:last-child:not(:first-child){display:none}.sidebar-collapsed .sidebar .bottom-link{font-size:0}.sidebar-collapsed .sidebar-bottom{padding-top:0}
 @media(max-width:650px){.sidebar .brand{display:none}.sidebar nav{margin-top:48px}.sidebar-toggle{top:18px;left:16px;right:auto}.sidebar-collapsed .sidebar{width:0;min-height:0;padding:0;overflow:hidden}.sidebar-collapsed .main-shell{width:100%;margin-left:0}.sidebar-collapsed .sidebar-reopen{display:grid;place-items:center;width:34px;height:34px;margin-right:8px;border-radius:8px;background:#f3edfb;color:#6b4b96}.sidebar-collapsed .sidebar-toggle{display:none}}
 @media(prefers-reduced-motion:reduce){.sidebar,.main-shell{transition:none}}
+@theme {
+  --color-tekreant-navy:#160B68;
+  --color-tekreant-purple:#7C3AED;
+  --color-tekreant-purple-hover:#6D28D9;
+  --color-tekreant-lavender:#EDE7FF;
+  --color-tekreant-lavender-deep:#DDD2FE;
+  --color-tekreant-ink:#5B21B6;
+}
+.sidebar nav>button.nav-active{
+  @apply bg-tekreant-navy text-white rounded-xl transition-colors duration-150;
+  box-shadow:0 5px 14px #160b6826;
+}
+.sidebar nav>button.nav-active:hover{background:#21147b}
+.sidebar nav>button.nav-active .nav-dot{background:#ddd2fe}
+.recruitment-page-tabs button,.requisitions-panel>.tabs button{
+  @apply bg-transparent text-gray-500 rounded-xl transition-colors duration-150;
+  box-shadow:none;
+}
+.recruitment-page-tabs button:hover:not(.active),.requisitions-panel>.tabs button:hover:not(.active){
+  @apply bg-tekreant-lavender text-tekreant-ink;
+  transform:none;
+}
+.recruitment-page-tabs button.active,.requisitions-panel>.tabs button.active{
+  @apply bg-tekreant-lavender text-tekreant-ink rounded-xl;
+  box-shadow:none;
+}
+.recruitment-tab-count,.recruitment-page-tabs button.active .recruitment-tab-count,.requisitions-panel>.tabs button span,.requisitions-panel>.tabs button.active span{
+  @apply bg-tekreant-lavender-deep text-tekreant-ink rounded-md;
+}
+.primary,.recruitment-hero .heading-actions .primary,.requisition-detail-heading .heading-actions .primary{
+  @apply bg-tekreant-purple border-tekreant-purple text-white rounded-xl transition-colors duration-150;
+  box-shadow:0 4px 12px #7c3aed21;
+}
+.primary:hover,.recruitment-hero .heading-actions .primary:hover,.requisition-detail-heading .heading-actions .primary:hover{
+  @apply bg-tekreant-purple-hover border-tekreant-purple-hover text-white;
+}
+.sidebar nav>button:focus-visible,.recruitment-page-tabs button:focus-visible,.requisitions-panel>.tabs button:focus-visible,.primary:focus-visible{
+  outline:2px solid #7C3AED;
+  outline-offset:3px;
+}
+.requisitions-panel>.tabs{padding-bottom:0}
+.requisitions-panel>.tabs button,.requisitions-panel>.tabs button.active{
+  @apply bg-transparent rounded-none shadow-none;
+  border-bottom:2px solid transparent;
+  padding-bottom:13px;
+}
+.requisitions-panel>.tabs button.active{
+  @apply text-tekreant-ink;
+  border-bottom-color:#7C3AED;
+}
+.requisitions-panel>.tabs button:hover:not(.active){
+  @apply bg-transparent text-tekreant-ink;
+  border-bottom-color:#DDD2FE;
+}
+.detail-tabs button.active{
+  @apply bg-tekreant-lavender text-tekreant-ink shadow-none;
+}
+.detail-tabs button:hover:not(.active){
+  @apply bg-tekreant-lavender text-tekreant-ink;
+  transform:none;
+}
+.detail-tabs button:focus-visible{outline:2px solid #7C3AED;outline-offset:3px}
+.requisitions-panel>.table-toolbar{padding-top:4px}
+.requisitions-panel>.requisition-status-tabs{display:flex;width:max-content;max-width:calc(100% - 46px);gap:3px;margin:0 23px 10px;padding:5px;border:0;border-radius:14px;background:#f6f4fa;overflow-x:auto}
+.requisitions-panel>.requisition-status-tabs button,.requisitions-panel>.requisition-status-tabs button.active{
+  @apply rounded-lg transition-colors duration-150;
+  min-height:38px;padding:8px 12px;border:0;background:transparent;color:#6b6577;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:none;
+}
+.requisitions-panel>.requisition-status-tabs button.active{background:#EDE7FF;color:#5B21B6}
+.requisitions-panel>.requisition-status-tabs button.active:after{content:none}
+.requisitions-panel>.requisition-status-tabs button:hover:not(.active){background:#ece8f4;color:#5B21B6;transform:none}
+.requisitions-panel>.requisition-status-tabs button span,.requisitions-panel>.requisition-status-tabs button.active span{min-width:0;padding:0;border-radius:0;background:transparent;color:#8b8299;font-size:12px}
+.requisitions-panel>.requisition-status-tabs button.active span{padding:2px 6px;border-radius:6px;background:#DDD2FE;color:#5B21B6}
+@media(max-width:650px){.requisitions-panel>.requisition-status-tabs{max-width:calc(100% - 30px);margin-left:15px;margin-right:15px}}
