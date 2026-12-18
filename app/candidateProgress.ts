@@ -9,7 +9,7 @@ export function candidateStepComplete(candidate: CandidateApplication, index: nu
 export function candidateStage(candidate: CandidateApplication, plan?: InterviewStage[]): string {
   if (candidate.status === "Hired") return "Hired";
   if (!plan?.length) return candidate.stage;
-  if (plan.every((_, index) => candidateStepComplete(candidate, index))) return "Offer";
+  if (plan.every((_, index) => candidateStepComplete(candidate, index))) return candidate.postInterview?.compensation || candidate.offer ? "Offer" : "Documents";
   if (candidate.interviewRounds?.length || candidate.interviewAt) return "Interview";
   return candidate.stage === "Applied" ? "Applied" : "Screening";
 }

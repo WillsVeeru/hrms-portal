@@ -1,0 +1,18 @@
+.detail-layout>.action-panel{padding:22px;border:1px solid #eae3f3;border-radius:20px;background:linear-gradient(180deg,#fff 0%,#fdfbff 100%);box-shadow:0 10px 28px #24134b0c}
+.action-panel>h3{margin-bottom:13px;color:#241549;font-size:15px;font-weight:750;letter-spacing:-.02em}
+.action-panel>.badge{font-size:12px;font-weight:650}
+.action-panel .action-list{display:grid;gap:9px;margin-top:21px;padding-top:18px;border-top:1px solid #ebe5f2}
+.action-panel .action-list:empty::before{content:"No actions available at this stage.";display:block;color:#82758f;font-size:12px;line-height:1.5}
+.action-panel .action-list button{display:flex;align-items:center;gap:11px;min-height:44px;width:100%;padding:10px 12px;border:1px solid #e7ddf2;border-radius:10px;background:#faf7ff;color:#513078;font-size:12px;font-weight:650;line-height:1.35;text-align:left;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
+.action-panel .action-list button svg{flex:none;width:17px;height:17px;color:currentColor}
+.action-panel .action-list button:hover:not(:disabled){border-color:#b798e2;background:#f1e9fc;color:#512292;transform:translateY(-1px);box-shadow:0 4px 10px #3b167b12}
+.action-panel .action-list button:focus-visible{outline:2px solid #7837c8;outline-offset:2px}
+.action-panel .action-list button.action-primary{border-color:#6d2dc2;background:#7131c5;color:#fff;box-shadow:0 5px 12px #52209224}
+.action-panel .action-list button.action-primary:hover:not(:disabled){border-color:#5820ad;background:#5d20ae;color:#fff}
+.action-panel .action-list button.action-danger{margin-top:5px;border-color:#f0d8df;background:#fff8fa;color:#af3859}
+.action-panel .action-list button.action-danger:hover:not(:disabled){border-color:#e9a8bb;background:#fff0f4;color:#9c2448}
+.action-panel .action-list button:disabled{border-color:#ece8f1;background:#f7f5f9;color:#a7a0af;box-shadow:none;cursor:not-allowed}
+.action-panel .permission-note{align-items:flex-start;gap:9px;margin-top:20px;padding:12px;border:1px solid #eee7f6;border-radius:10px;background:#f8f5fc;color:#716385;font-size:11px;line-height:1.5}
+.action-panel .permission-note svg{flex:none;margin-top:1px;color:#8c68b5}
+.action-panel .permission-note p{margin:0}
+@media(prefers-reduced-motion:reduce){.action-panel .action-list button{transition:none}.action-panel .action-list button:hover:not(:disabled){transform:none}}

@@ -4,10 +4,12 @@ import { useState, type FormEvent } from "react";
 import type { InterviewStage } from "./InterviewProcess";
 import type { CandidateApplication, CandidateRound } from "./CandidateWorkspace";
 import { candidateStepComplete } from "./candidateProgress";
+import PostInterviewWorkflow from "./PostInterviewWorkflow";
 
-export default function CandidateInterviewWorkflow({ candidate, plan, viewerName, availableInterviewers, role, jobOpen, onChange }: {
+export default function CandidateInterviewWorkflow({ candidate, plan, jobTitle, viewerName, availableInterviewers, role, jobOpen, onChange }: {
   candidate: CandidateApplication;
   plan: InterviewStage[];
+  jobTitle: string;
   viewerName: string;
   availableInterviewers: string[];
   role: string;
@@ -114,7 +116,7 @@ export default function CandidateInterviewWorkflow({ candidate, plan, viewerName
     const finalRound = round.roundIndex === plan.length - 1;
     const at = new Date().toISOString();
     const entry = { decision, reason: reason.trim(), by: viewerName, at };
-    saveRound({ ...round, decision, decidedAt: at, decidedBy: viewerName, decisionReason: reason.trim(), decisionHistory: [...(round.decisionHistory ?? []), entry] }, `HR ${decision.toLowerCase()} decision for round ${round.roundIndex + 1}${reason.trim() ? `: ${reason.trim()}` : ""}`, { ...(decision === "Reject" ? { status: "Rejected" as const, stage: "Interview" } : decision === "Proceed" && finalRound ? { stage: "Offer", status: "Active" as const } : { stage: "Interview", status: "Active" as const }), interviewAt: undefined, roomId: undefined, callMode: undefined });
+    saveRound({ ...round, decision, decidedAt: at, decidedBy: viewerName, decisionReason: reason.trim(), decisionHistory: [...(round.decisionHistory ?? []), entry] }, `HR ${decision.toLowerCase()} decision for round ${round.roundIndex + 1}${reason.trim() ? `: ${reason.trim()}` : ""}`, { ...(decision === "Reject" ? { status: "Rejected" as const, stage: "Interview" } : decision === "Proceed" && finalRound ? { stage: "Documents", status: "Active" as const } : { stage: "Interview", status: "Active" as const }), interviewAt: undefined, roomId: undefined, callMode: undefined });
   }
 
   function submitDecision(event: FormEvent<HTMLFormElement>, round: CandidateRound) {
@@ -124,26 +126,6 @@ export default function CandidateInterviewWorkflow({ candidate, plan, viewerName
     if (decision !== "Proceed" && decision !== "Hold" && decision !== "Reject") return;
     const reason = String(new FormData(event.currentTarget).get("reason") ?? "");
     decide(round, decision, reason);
-  }
-
-  function saveOffer(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!hr || !allPassed || !jobOpen || candidate.offer?.status === "Accepted") return;
-    const data = new FormData(event.currentTarget);
-    const salary = String(data.get("salary") ?? "").trim();
-    const currency = String(data.get("currency") ?? "INR");
-    const startDate = String(data.get("startDate") ?? "");
-    const note = String(data.get("note") ?? "").trim();
-    if (!salary || !startDate) { setError("Add compensation and a proposed start date."); return; }
-    onChange({ offer: { salary, currency, startDate, note, status: "Draft", updatedAt: new Date().toISOString() }, stage: "Offer" }, "Offer draft saved");
-    setError("");
-  }
-
-  function setOfferStatus(status: "Sent" | "Accepted" | "Declined") {
-    if (!hr || !allPassed || !jobOpen || !candidate.offer) return;
-    if (status === "Sent" && candidate.offer.status !== "Draft") return;
-    if ((status === "Accepted" || status === "Declined") && candidate.offer.status !== "Sent") return;
-    onChange({ offer: { ...candidate.offer, status, updatedAt: new Date().toISOString() }, ...(status === "Declined" ? { status: "Withdrawn" as const } : {}) }, `Offer marked ${status.toLowerCase()}`);
   }
 
   return <section className="candidate-round-workflow" aria-label="Candidate interview rounds">
@@ -173,13 +155,7 @@ export default function CandidateInterviewWorkflow({ candidate, plan, viewerName
         </section>}
       </article>;
     })}
-    {allPassed && <div className="candidate-offer"><h3>Selection and offer</h3><p>All required rounds are complete. HR can record the offer and track its response.</p>
-      {hr && jobOpen && (!candidate.offer || candidate.offer.status === "Draft") && <form className="candidate-round-form" onSubmit={saveOffer}><label>Compensation<input name="salary" type="number" min="1" required defaultValue={candidate.offer?.salary ?? ""}/></label><label>Currency<select name="currency" defaultValue={candidate.offer?.currency ?? "INR"}><option value="INR">INR</option><option value="USD">USD</option><option value="EUR">EUR</option></select></label><label>Proposed start date<input name="startDate" type="date" required defaultValue={candidate.offer?.startDate ?? ""}/></label><label>Offer note<input name="note" defaultValue={candidate.offer?.note ?? ""} placeholder="Optional terms or context"/></label><button className="secondary" type="submit">Save offer draft</button></form>}
-      {candidate.offer && <div className="candidate-offer-status"><strong>Offer: {candidate.offer.status}</strong><span>{candidate.offer.currency} {candidate.offer.salary} · Start {candidate.offer.startDate}</span>{candidate.offer.note && <p>{candidate.offer.note}</p>}</div>}
-      {hr && jobOpen && candidate.offer?.status === "Draft" && <button className="primary" type="button" onClick={() => setOfferStatus("Sent")}>Mark offer sent</button>}
-      {hr && jobOpen && candidate.offer?.status === "Sent" && <div className="candidate-round-decisions"><button className="primary" type="button" onClick={() => setOfferStatus("Accepted")}>Mark accepted</button><button className="secondary" type="button" onClick={() => setOfferStatus("Declined")}>Mark declined</button></div>}
-      {candidate.offer?.status === "Accepted" && <p className="candidate-round-complete">Offer accepted. HR can mark this candidate Hired.</p>}
-    </div>}
+    {allPassed && hr && (candidate.status === "Active" || !!candidate.postInterview) && <PostInterviewWorkflow candidate={candidate} jobTitle={jobTitle} reviewer={viewerName} onChange={onChange}/>}
     {error && <p className="candidate-edit-error" role="alert">{error}</p>}
   </section>;
 }
