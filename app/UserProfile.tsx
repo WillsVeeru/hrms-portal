@@ -31,8 +31,9 @@ function parseResponses(raw: string | null): AboutResponses {
   }
 }
 
-export default function UserProfile({ profile, requisitions, candidates, onOpenRequisition, onOpenDocuments, onOpenRecruitment, onOpenCandidate, onScheduleInterview, initialSection }: {
-  initialSection?: string;
+export default function UserProfile({ profile, requisitions, candidates, onOpenRequisition, onOpenDocuments, onOpenRecruitment, onOpenCandidate, onScheduleInterview, section, onSectionChange }: {
+  section: string;
+  onSectionChange: (section: string) => void;
   profile: Profile;
   requisitions: Requisition[];
   candidates: CandidateApplication[];
@@ -42,7 +43,7 @@ export default function UserProfile({ profile, requisitions, candidates, onOpenR
   onOpenCandidate?: (req: string, email: string) => void;
   onScheduleInterview?: () => void;
 }) {
-  const [section, setSection] = useState(initialSection ?? "About");
+  const setSection = onSectionChange;
   const storedResponses = useSyncExternalStore(
     callback => { window.addEventListener("storage", callback); window.addEventListener("tekreant-profile-update", callback); return () => { window.removeEventListener("storage", callback); window.removeEventListener("tekreant-profile-update", callback); }; },
     () => { try { return window.localStorage.getItem(`tekreant-profile-about-${profile.id}`); } catch { return null; } },
@@ -104,7 +105,7 @@ export default function UserProfile({ profile, requisitions, candidates, onOpenR
         <div className="user-profile-card"><h2>Timeline</h2>{profile.joinedOn ? <div className="user-profile-join"><span className="user-profile-join-year">{new Date(`${profile.joinedOn}T12:00:00`).getFullYear()}</span><div className="user-profile-join-event"><span className="user-profile-join-icon" aria-hidden="true">✓</span><div><strong>Joined Tekreant</strong><small>{new Date(`${profile.joinedOn}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</small></div></div></div> : <p className="user-profile-muted">Joining date not provided.</p>}</div>
       </div>
     </>}
-    {section === "Activities" && <ActivityManager profile={profile} candidates={candidates} requisitionTitles={Object.fromEntries(requisitions.map(req => [req.id, req.title]))} onOpenCandidate={onOpenCandidate} onScheduleInterview={onScheduleInterview} availablePeople={[profile.name, "Sam Admin", "Kavita Menon", "Suresh Iyer", "Ananya Rao", "Aditi Sharma", "Rahul Mehta"]} />}
+    {section === "Activities" && <ActivityManager profile={profile} candidates={candidates} requisitionTitles={Object.fromEntries(requisitions.map(req => [req.id, req.title]))} onOpenCandidate={onOpenCandidate} onScheduleInterview={onScheduleInterview} availablePeople={["Priya Nair", "Aditi Sharma", "Rahul Mehta", "Ananya Rao"]} />}
 
     {section === "Profile" && <div className="user-profile-grid"><div className="user-profile-card"><h2>Personal information</h2><div className="user-profile-facts"><div><span>First name</span><strong>{firstName}</strong></div><div><span>Last name</span><strong>{lastName || "Not provided"}</strong></div><div><span>Work email</span><strong>Not provided</strong></div><div><span>Phone</span><strong>Not provided</strong></div></div></div><div className="user-profile-card"><h2>Organization</h2><div className="user-profile-facts"><div><span>Business unit</span><strong>Tekreant</strong></div><div><span>Department</span><strong>{department}</strong></div><div><span>Reporting manager</span><strong>Not provided</strong></div></div></div><div className="user-profile-card"><h2>Access level</h2><div className="user-profile-facts"><div><span>Role</span><strong>{profile.role}</strong></div><div><span>Requisitions</span><strong>{requisitionScope}</strong></div><div><span>Candidates</span><strong>{candidateScope}</strong></div><div><span>Candidate documents</span><strong>{isHr ? "Manage and verify" : "HR only"}</strong></div></div></div></div>}
 

@@ -13,7 +13,7 @@ export default function HiringReasonFields({ initialReason = "New position", ini
   const [reason, setReason] = useState<HiringReason>(initialReason);
   const [openings, setOpenings] = useState(initialOpenings);
   return <section className="hiring-reason-section" aria-labelledby="hiring-reason-heading">
-    <div className="hiring-reason-heading"><span className="hiring-reason-step">01</span><div><h3 id="hiring-reason-heading">Hiring reason</h3><p>Choose why this position is needed.</p></div></div>
+    <div className="hiring-reason-heading"><div><h3 id="hiring-reason-heading">Hiring reason</h3><p>Choose why this position is needed.</p></div></div>
     <div className="hiring-reason-options" role="radiogroup" aria-label="Hiring reason">
       {([
         { value: "New position", description: "Add capacity or create a new role." },
