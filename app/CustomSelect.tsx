@@ -19,6 +19,7 @@ type CustomSelectProps = {
   disabled?: boolean;
   placeholder?: string;
   className?: string;
+  menuClassName?: string;
   "aria-label"?: string;
 };
 
@@ -39,6 +40,7 @@ export default function CustomSelect({
   disabled = false,
   placeholder = "Select an option",
   className = "",
+  menuClassName = "",
   "aria-label": ariaLabel,
 }: CustomSelectProps) {
   const id = useId();
@@ -220,7 +222,7 @@ export default function CustomSelect({
           <div
             ref={menuRef}
             id={menuId}
-            className="custom-select-menu"
+            className={`custom-select-menu ${menuClassName}`}
             role="listbox"
             aria-label={ariaLabel}
             style={{

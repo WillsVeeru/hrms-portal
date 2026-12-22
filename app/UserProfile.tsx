@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import type { CandidateApplication } from "./CandidateWorkspace";
 import "./UserProfile.css";
+import ActivityManager from "./ActivityManager";
 
 type Profile = { id: string; name: string; initials: string; role: string; tone: string; joinedOn?: string };
 type Requisition = { id: string; title: string; department: string; manager: string; reviewer?: string; approval: string; hiringReason?: "New position" | "Replacement"; history: string[] };
@@ -30,14 +31,18 @@ function parseResponses(raw: string | null): AboutResponses {
   }
 }
 
-export default function UserProfile({ profile, requisitions, candidates, onOpenRequisition, onOpenDocuments }: {
+export default function UserProfile({ profile, requisitions, candidates, onOpenRequisition, onOpenDocuments, onOpenRecruitment, onOpenCandidate, onScheduleInterview, initialSection }: {
+  initialSection?: string;
   profile: Profile;
   requisitions: Requisition[];
   candidates: CandidateApplication[];
   onOpenRequisition: (id: string) => void;
   onOpenDocuments: () => void;
+  onOpenRecruitment?: () => void;
+  onOpenCandidate?: (req: string, email: string) => void;
+  onScheduleInterview?: () => void;
 }) {
-  const [section, setSection] = useState("About");
+  const [section, setSection] = useState(initialSection ?? "About");
   const storedResponses = useSyncExternalStore(
     callback => { window.addEventListener("storage", callback); window.addEventListener("tekreant-profile-update", callback); return () => { window.removeEventListener("storage", callback); window.removeEventListener("tekreant-profile-update", callback); }; },
     () => { try { return window.localStorage.getItem(`tekreant-profile-about-${profile.id}`); } catch { return null; } },
@@ -65,6 +70,15 @@ export default function UserProfile({ profile, requisitions, candidates, onOpenR
     try { window.localStorage.setItem(`tekreant-profile-about-${profile.id}`, JSON.stringify(next)); window.dispatchEvent(new Event("tekreant-profile-update")); } catch { /* Browser storage is optional in this preview. */ }
   }
 
+  function openRecruitment() {
+    if (onOpenRecruitment) {
+      onOpenRecruitment();
+      return;
+    }
+    const recruitmentButton = Array.from(document.querySelectorAll(".sidebar nav button")).find(button => button.textContent?.trim().startsWith("Recruitment"));
+    if (recruitmentButton instanceof HTMLButtonElement) recruitmentButton.click();
+  }
+
   return <section className="user-profile" aria-label={`${profile.name} profile`}>
     <div className={`user-profile-cover profile-${profile.tone}`}>
       <span className="user-profile-avatar" aria-hidden="true">{profile.initials}</span>
@@ -79,7 +93,7 @@ export default function UserProfile({ profile, requisitions, candidates, onOpenR
     </div>
 
     <nav className="user-profile-nav" aria-label="Profile sections">
-      {["About", "Profile", "Job", "Documents"].map(item => <button type="button" key={item} className={section === item ? "active" : ""} aria-current={section === item ? "page" : undefined} onClick={() => setSection(item)}>{item}</button>)}
+      {["About", "Profile", "Job", "Documents", "Activities", "Recruitment"].map(item => <button type="button" key={item} className={section === item ? "active" : ""} aria-current={section === item ? "page" : undefined} onClick={() => item === "Recruitment" ? openRecruitment() : setSection(item)}>{item}{item === "Activities" && <svg className="user-profile-nav-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>}</button>)}
     </nav>
 
     {section === "About" && <>
@@ -90,6 +104,7 @@ export default function UserProfile({ profile, requisitions, candidates, onOpenR
         <div className="user-profile-card"><h2>Timeline</h2>{profile.joinedOn ? <div className="user-profile-join"><span className="user-profile-join-year">{new Date(`${profile.joinedOn}T12:00:00`).getFullYear()}</span><div className="user-profile-join-event"><span className="user-profile-join-icon" aria-hidden="true">✓</span><div><strong>Joined Tekreant</strong><small>{new Date(`${profile.joinedOn}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</small></div></div></div> : <p className="user-profile-muted">Joining date not provided.</p>}</div>
       </div>
     </>}
+    {section === "Activities" && <ActivityManager profile={profile} candidates={candidates} requisitionTitles={Object.fromEntries(requisitions.map(req => [req.id, req.title]))} onOpenCandidate={onOpenCandidate} onScheduleInterview={onScheduleInterview} availablePeople={[profile.name, "Sam Admin", "Kavita Menon", "Suresh Iyer", "Ananya Rao", "Aditi Sharma", "Rahul Mehta"]} />}
 
     {section === "Profile" && <div className="user-profile-grid"><div className="user-profile-card"><h2>Personal information</h2><div className="user-profile-facts"><div><span>First name</span><strong>{firstName}</strong></div><div><span>Last name</span><strong>{lastName || "Not provided"}</strong></div><div><span>Work email</span><strong>Not provided</strong></div><div><span>Phone</span><strong>Not provided</strong></div></div></div><div className="user-profile-card"><h2>Organization</h2><div className="user-profile-facts"><div><span>Business unit</span><strong>Tekreant</strong></div><div><span>Department</span><strong>{department}</strong></div><div><span>Reporting manager</span><strong>Not provided</strong></div></div></div><div className="user-profile-card"><h2>Access level</h2><div className="user-profile-facts"><div><span>Role</span><strong>{profile.role}</strong></div><div><span>Requisitions</span><strong>{requisitionScope}</strong></div><div><span>Candidates</span><strong>{candidateScope}</strong></div><div><span>Candidate documents</span><strong>{isHr ? "Manage and verify" : "HR only"}</strong></div></div></div></div>}
 
