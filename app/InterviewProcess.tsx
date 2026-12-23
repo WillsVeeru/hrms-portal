@@ -91,7 +91,7 @@ export function InterviewPlanEditor({
                 required
                 people={people}
                 defaultValue={stage.interviewer}
-                placeholder="Select panel members"
+                placeholder="Select interviewer"
                 onChange={(value) => updateStage(index, { interviewer: value })}
               />
             </div>

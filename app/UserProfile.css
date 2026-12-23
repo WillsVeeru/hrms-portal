@@ -15,3 +15,71 @@
 .user-profile-nav button.active .user-profile-nav-chevron{color:#6521be;transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){.user-profile-nav-chevron{transition:none}}
 .user-profile-join{padding:3px 0 4px}.user-profile-join-year{display:inline-flex;padding:4px 8px;border-radius:5px;background:#ebe4fa;color:#5d3195;font-size:12px;font-weight:700}.user-profile-join-event{display:flex;align-items:center;gap:12px;margin-top:22px;padding-left:2px}.user-profile-join-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#e8dafa;color:#6724b9;font-size:16px;font-weight:700}.user-profile-join-event strong,.user-profile-join-event small{display:block}.user-profile-join-event strong{color:#35264e;font-size:14px}.user-profile-join-event small{margin-top:4px;color:#80728f;font-size:12px}
+.profile-details-card{grid-column:1/-1}
+.profile-details-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.profile-details-head h2{margin:0 0 4px}.profile-details-head p{margin:0;font-size:12px}
+.profile-progress{height:6px;border-radius:999px;background:#efe9fa;margin:14px 0 18px;overflow:hidden}.profile-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7501ec,#a96bff)}
+.profile-details-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px}
+.profile-details-facts .profile-wide{grid-column:span 3}
+.profile-empty{color:#9b8fa8;font-weight:500}
+.profile-details-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 20px}
+.profile-details-form .field{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.profile-details-form .profile-wide{grid-column:1/-1}
+.profile-same{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:12px;color:#665a78;font-weight:500}
+.profile-details-actions{display:flex;gap:12px;margin-top:6px}
+@media(max-width:900px){.profile-details-facts,.profile-details-form{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-details-facts .profile-wide{grid-column:1/-1}}
+@media(max-width:600px){.profile-details-facts,.profile-details-form{grid-template-columns:1fr}}
+.access-level-card{grid-column:1/-1}
+.access-level-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px}
+@media(max-width:900px){.access-level-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.access-level-facts{grid-template-columns:1fr}}
+.employment-card{grid-column:1/-1}
+.emp-subhead{margin:20px 0 10px;font-size:14px;color:#4b3a6b;text-transform:none}
+.emp-table{width:100%;border-collapse:collapse;border:1px solid #e4d9f5;border-radius:10px;overflow:hidden;font-size:13px}
+.emp-table th,.emp-table td{padding:10px 14px;border:1px solid #ece6f5;text-align:left;vertical-align:middle}
+.emp-table thead th{background:#f6f1fd;color:#5b21b6;font-size:12px;font-weight:700}
+.emp-table tbody th{width:260px;background:#fbf9fe;font-weight:600;color:#4b3a6b}
+.emp-table input:not([type=checkbox]){width:100%;padding:8px 10px;border:1px solid #e2dbea;border-radius:8px;font-size:13px;background:#fff}
+.emp-table input:disabled{background:#f4f1f8;color:#9b8fa8}
+.emp-period{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.emp-period input[type=month]{width:auto!important;min-width:150px}.emp-period label{display:flex;align-items:center;gap:6px;font-size:12px;color:#665a78}
+.emp-history td{min-width:130px}.emp-scroll{overflow-x:auto}
+.emp-none{text-align:center!important;padding:18px!important}
+.emp-add{margin-top:12px}
+.employment-card .profile-details-actions{margin-top:16px}
+@media(max-width:700px){.emp-table tbody th{width:140px}}
+.emp-table textarea{width:100%;padding:8px 10px;border:1px solid #e2dbea;border-radius:8px;font-size:13px;resize:vertical}
+.emp-table th:first-child{white-space:nowrap}
+.profile-group+.profile-group{margin-top:8px}.profile-group .emp-subhead{margin-top:18px}
+.profile-details-form .field input,.profile-details-form .field textarea{width:100%}
+.profile-none{margin:12px 0 0;font-size:13px}
+.profile-people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.profile-person{padding:16px;border:1px solid #ece6f5;border-radius:12px;background:#fcfaff;display:flex;flex-direction:column;gap:6px}
+.profile-person-tag{align-self:flex-start;padding:3px 10px;border-radius:999px;background:#efe9fa;color:#5b21b6;font-size:11px;font-weight:700}
+.profile-person>strong{font-size:15px}
+.profile-person dl{margin:6px 0 0;display:grid;gap:8px}.profile-person dt{font-size:11px;color:#8e7c9a}.profile-person dd{margin:0;font-size:13px;font-weight:600;color:#2b2140}
+@media(max-width:900px){.profile-people{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.profile-people{grid-template-columns:1fr}}
+.emp-cards{display:grid;gap:14px}.emp-edit-card{padding:16px;border:1px solid #ece6f5;border-radius:12px;background:#fcfaff;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.emp-edit-card .profile-details-form{width:100%}
+.emp-cards .emp-add{justify-self:start}.emp-role{color:#665a78;font-size:12px}
+.emp-people .profile-person-tag{background:#e0edff;color:#1d4ed8}
+.profile-details-facts.cols-4,.profile-details-form.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.profile-details-facts.cols-4 .profile-wide{grid-column:span 4}
+.profile-hint{margin:-6px 0 16px}
+.profile-details-card .profile-group+.profile-group{margin-top:12px;padding-top:4px;border-top:1px solid #f0e9f7}
+.profile-details-card .emp-subhead{margin:6px 0 14px;font-size:14px;font-weight:700;color:#3b2a5a}
+.profile-people{margin-top:0}
+.profile-details-card form>.profile-details-actions{margin-top:20px}
+@media(max-width:900px){.profile-details-facts.cols-4,.profile-details-form.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-details-facts.cols-4 .profile-wide{grid-column:1/-1}}
+@media(max-width:600px){.profile-details-facts.cols-4,.profile-details-form.cols-4{grid-template-columns:1fr}}
+.employment-card .emp-subhead{margin:26px 0 14px}.employment-card .emp-subhead:first-of-type{margin-top:8px}
+/* Family / employer cards: compact, label and value on one line */
+.profile-people{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.profile-person{padding:14px 16px;gap:4px}
+.profile-person-tag{margin-bottom:2px}
+.profile-person>strong{font-size:15px;margin-bottom:6px}
+.profile-person dl{margin:0;display:grid;gap:6px;padding-top:8px;border-top:1px solid #efe9fa}
+.profile-person dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.profile-person dt{font-size:12px}.profile-person dd{font-size:13px;text-align:right}
+/* Space between Primary and Secondary groups */
+.profile-details-card .profile-group+.profile-group{margin-top:32px;padding-top:26px;border-top:1px solid #e8e0f3}
+.profile-details-card .profile-group .emp-subhead{margin-top:0}
+.profile-document-grid>.user-profile-card:only-child{grid-column:1/-1}

@@ -40,7 +40,7 @@ const money = (value: number) => value.toLocaleString("en-IN");
 
 function stampHtml(stamp?: SignatureStamp, empty = "Awaiting signature") {
   if (!stamp) return `<div class="stamp empty">${empty}</div>`;
-  return `<div class="stamp"><img src="${esc(stamp.image)}" alt="Signature of ${esc(stamp.name)}"><small>Digitally signed by ${esc(stamp.name)} on ${esc(new Date(stamp.signedAt).toLocaleString())}<br>Digest ${esc(stamp.digest.slice(0, 16))}…</small></div>`;
+  return `<div class="stamp"><img src="${esc(stamp.image)}" alt="Signature of ${esc(stamp.name)}"><small>Signed on ${esc(new Date(stamp.signedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))}</small></div>`;
 }
 
 const LETTER_CSS = `

@@ -16,6 +16,11 @@ export function requiredReviewers(round: Pick<CandidateRound, "interviewer">, st
   return isHrRound(stage) ? panel : panel.filter(name => !HR_USERS.some(hr => hr.toLowerCase() === name.toLowerCase()));
 }
 
+// True when an HR user is on the interview panel. HR then records the decision; otherwise a unanimous Proceed completes the round.
+export function panelHasHr(round: Pick<CandidateRound, "interviewer">): boolean {
+  return names(round.interviewer).some(name => HR_USERS.some(hr => hr.toLowerCase() === name.toLowerCase()));
+}
+
 export function feedbackComplete(round: CandidateRound | undefined, stage?: Pick<InterviewStage, "name" | "interviewer">): boolean {
   if (!round || round.cancelledAt) return false;
   const required = requiredReviewers(round, stage);
@@ -50,4 +55,68 @@ export function validateDetail(kind: DocumentDetailKind, value: string): string 
 export function normalizeDetail(kind: DocumentDetailKind, value: string): string {
   const text = value.trim();
   return kind === "aadhaar" ? text.replace(/[\s-]/g, "") : kind === "pan" ? text.toUpperCase() : text;
+}
+
+// Formats what the candidate types: Aadhaar as "1234 5678 9012", PAN in capitals. Other kinds are left alone.
+export function formatDetailInput(kind: DocumentDetailKind, value: string): string {
+  if (kind === "aadhaar") return value.replace(/\D/g, "").slice(0, 12).replace(/(\d{4})(?=\d)/g, "$1 ");
+  if (kind === "pan") return value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 10);
+  return value;
+}
+
+// Educational details, laid out like the HR form: highest qualification first, then optional certifications.
+export type EducationRow = { level: string; institution: string; specialization: string; year: string; score: string };
+export type Certification = { name: string; organization: string; validTill: string };
+export type EducationDetails = { rows: EducationRow[]; certifications: Certification[] };
+export const EDUCATION_LEVELS = ["Post Graduation", "Graduation", "Intermediate", "SSC / 10th"];
+export const EDUCATION_REQUIRED_LEVELS = ["SSC / 10th"];
+
+export function educationFromForm(data: FormData): { education?: EducationDetails; error?: string } {
+  const get = (key: string) => String(data.get(key) ?? "").trim();
+  const rows: EducationRow[] = [];
+  for (const level of EDUCATION_LEVELS) {
+    const row: EducationRow = { level, institution: get(`edu:${level}:institution`), specialization: get(`edu:${level}:specialization`), year: get(`edu:${level}:year`), score: get(`edu:${level}:score`) };
+    const filled = [row.institution, row.specialization, row.year, row.score].filter(Boolean).length;
+    if (!filled) { if (EDUCATION_REQUIRED_LEVELS.includes(level)) return { error: `${level} is mandatory. Enter the institution, specialization, year of passing and percentage/CGPA.` }; continue; }
+    if (filled < 4) return { error: `Complete every field for ${level}, or leave the whole row empty.` };
+    const year = Number(row.year);
+    if (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear() + 1) return { error: `${level}: enter a valid year of passing.` };
+    rows.push(row);
+  }
+  const names = data.getAll("cert:name").map(String), orgs = data.getAll("cert:organization").map(String), until = data.getAll("cert:validTill").map(String);
+  const certifications: Certification[] = [];
+  for (let index = 0; index < names.length; index++) {
+    const item = { name: names[index].trim(), organization: (orgs[index] ?? "").trim(), validTill: (until[index] ?? "").trim() };
+    const filled = [item.name, item.organization, item.validTill].filter(Boolean).length;
+    if (!filled) continue;
+    if (!item.name || !item.organization) return { error: `Certification ${index + 1}: enter the certification name and issuing organization.` };
+    certifications.push(item);
+  }
+  return { education: { rows, certifications } };
+}
+export const educationSummary = (education: EducationDetails) => `${education.rows.length} qualification${education.rows.length === 1 ? "" : "s"}${education.certifications.length ? `, ${education.certifications.length} certification${education.certifications.length === 1 ? "" : "s"}` : ""}`;
+
+// Previous employment details. Keys match the candidate profile written by Add candidate.
+export const EMPLOYMENT_FIELDS: { key: string; label: string; required?: boolean; type?: string; placeholder: string; wide?: boolean }[] = [
+  { key: "Current company", label: "Current company name", required: true, placeholder: "e.g. Razorpay" },
+  { key: "Current designation", label: "Current designation", required: true, placeholder: "e.g. Senior Designer" },
+  { key: "Experience (years)", label: "Experience (years)", required: true, type: "number", placeholder: "e.g. 3.5" },
+  { key: "Notice period", label: "Notice period", required: true, placeholder: "e.g. 30 days" },
+  { key: "Current CTC", label: "Current CTC", required: true, placeholder: "Annual amount" },
+  { key: "Expected salary", label: "Expected CTC", required: true, placeholder: "Annual amount" },
+  { key: "Skills", label: "Relevant skills", wide: true, placeholder: "e.g. React, TypeScript, SQL" },
+];
+
+export function employmentFromForm(data: FormData): { profile: Record<string, string>; error?: string } {
+  const profile: Record<string, string> = {};
+  for (const field of EMPLOYMENT_FIELDS) {
+    const value = field.key === "Skills" ? data.getAll("emp:Skills").map(item => String(item).trim()).filter(Boolean).join(", ") : String(data.get(`emp:${field.key}`) ?? "").trim();
+    if (field.required && !value) return { profile, error: `${field.label} is required.` };
+    if (value) profile[field.key] = value;
+  }
+  return { profile };
+}
+
+export function employmentSummary(profile: Record<string, string>): string {
+  return EMPLOYMENT_FIELDS.filter(field => profile[field.key]).map(field => `${field.label}: ${profile[field.key]}`).join(" · ");
 }

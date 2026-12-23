@@ -46,8 +46,8 @@ export default function SignaturePad({ onChange }: { onChange: (image: string | 
   }
 
   return <div className="signature-pad">
-    <label className="signature-pad-upload"><span>Upload digital signature (PNG or JPG, under 1 MB)</span><input type="file" accept="image/png,image/jpeg" onChange={upload} /></label>
-    <canvas ref={canvas} width={560} height={150} className="signature-pad-canvas typed" aria-label="Signature preview" />
+    <label className="signature-pad-upload"><span>Upload digital signature</span><small>PNG or JPG, under 1 MB</small><input type="file" accept="image/png,image/jpeg" onChange={upload} /></label>
+    <canvas ref={canvas} width={560} height={150} hidden={!fileName} className="signature-pad-canvas typed" aria-label="Signature preview" />
     <div className="signature-pad-actions">
       <small>{error ? <span className="candidate-edit-error" role="alert">{error}</span> : fileName ? `Uploaded: ${fileName}` : "Use a clear photo or scan of the signature on a plain background."}</small>
       {fileName && <button type="button" className="text-button" onClick={clear}>Remove</button>}

@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import CustomSelect from "./CustomSelect";
 
-// Dropdown for choosing the interview panel from user profiles. Submits a comma-separated `name` value.
-export default function PanelSelect({ name, people, defaultValue = "", required = false, placeholder = "Select panel", onChange, "aria-label": ariaLabel }: {
+const CUSTOM = "__custom__";
+
+// Pick the interviewer from the user list, or enter someone else by name or employee ID.
+// Submits the chosen name through a hidden input called `name`.
+export default function PanelSelect({ name, people, defaultValue = "", required = false, placeholder = "Select interviewer", onChange, "aria-label": ariaLabel }: {
   name: string;
   people: string[];
   defaultValue?: string;
@@ -12,22 +16,23 @@ export default function PanelSelect({ name, people, defaultValue = "", required 
   onChange?: (value: string) => void;
   "aria-label"?: string;
 }) {
-  const initial = defaultValue.split(",").map(item => item.trim()).filter(Boolean);
-  const [selected, setSelected] = useState(initial);
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const options = [...new Set([...people, ...initial])];
+  const initial = defaultValue.trim();
+  const known = people.some(person => person.toLowerCase() === initial.toLowerCase());
+  const [choice, setChoice] = useState(initial ? (known ? people.find(person => person.toLowerCase() === initial.toLowerCase())! : CUSTOM) : "");
+  const [custom, setCustom] = useState(initial && !known ? initial : "");
+  const value = choice === CUSTOM ? custom.trim() : choice;
 
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: MouseEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, [open]);
+  function update(nextChoice: string, nextCustom: string) {
+    setChoice(nextChoice);
+    setCustom(nextCustom);
+    onChange?.(nextChoice === CUSTOM ? nextCustom.trim() : nextChoice);
+  }
 
-  return <div className="panel-select" ref={root} onKeyDown={event => { if (event.key === "Escape") setOpen(false); }}>
-    <input type="text" className="panel-select-value" name={name} value={selected.join(", ")} required={required} onChange={() => {}} tabIndex={-1} aria-hidden="true" />
-    <button type="button" className="panel-select-button" aria-haspopup="listbox" aria-expanded={open} aria-label={ariaLabel} onClick={() => setOpen(value => !value)}>{selected.length ? selected.join(", ") : <span className="panel-select-placeholder">{placeholder}</span>}</button>
-    {open && <ul className="panel-select-menu" role="listbox" aria-multiselectable="true">{options.map(person => <li key={person}><label><input type="checkbox" checked={selected.includes(person)} onChange={event => { const next = event.target.checked ? [...selected, person] : selected.filter(item => item !== person); setSelected(next); onChange?.(next.join(", ")); }} />{person}</label></li>)}</ul>}
+  return <div className="panel-select">
+    <input type="hidden" name={name} value={value} />
+    <CustomSelect className="field-select" aria-label={ariaLabel ?? "Interviewer"} required={required} placeholder={placeholder} value={choice}
+      onChange={next => update(next, next === CUSTOM ? custom : "")}
+      options={[...people.map(person => ({ value: person, label: person })), { value: CUSTOM, label: "Other employee (enter name or ID)…" }]} />
+    {choice === CUSTOM && <input className="panel-select-custom" aria-label="Employee name or ID" required={required} placeholder="Employee name or employee ID" value={custom} onChange={event => update(CUSTOM, event.target.value)} />}
   </div>;
 }

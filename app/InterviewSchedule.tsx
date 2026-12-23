@@ -8,11 +8,11 @@ import type { InterviewStage } from "./InterviewProcess";
 
 type DayLabel = "Yesterday" | "Today" | "Tomorrow";
 
-export default function InterviewSchedule({ candidates, jobs, todayKey, onOpenCandidates }: {
+export default function InterviewSchedule({ candidates, jobs, todayKey, onOpenCandidate }: {
   candidates: CandidateApplication[];
   jobs: { id: string; title: string; interviewPlan?: InterviewStage[] }[];
   todayKey: string;
-  onOpenCandidates: (id: string) => void;
+  onOpenCandidate: (req: string, email: string) => void;
 }) {
   const [selectedDay, setSelectedDay] = useState<DayLabel>("Today");
   const days = (["Yesterday", "Today", "Tomorrow"] as const).map((label, offset) => {
@@ -39,11 +39,11 @@ export default function InterviewSchedule({ candidates, jobs, todayKey, onOpenCa
       <div className="today-interviews-list">{day.interviews.map(candidate => <div className="schedule-row" key={`${candidate.req}:${candidate.email}`}>
         <span className="schedule-time">{new Date(candidate.interviewAt!).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>
         <div className="schedule-person"><strong>{candidate.name}</strong><small className="schedule-round-label">{roundLabel(candidate)}</small><small>{jobs.find(job => job.id === candidate.req)?.title ?? candidate.req} · {activeRound(candidate)?.interviewer ? `Interviewer: ${activeRound(candidate)?.interviewer} · ` : ""}{candidate.callMode === "audio" ? "Audio call" : candidate.callMode === "video" ? "Video call" : "In person"}</small></div>
-        <button className="schedule-candidates" type="button" onClick={() => onOpenCandidates(candidate.req)}>View job candidates</button>
+        <button className="schedule-candidates" type="button" onClick={() => onOpenCandidate(candidate.req, candidate.email)}>View candidate</button>
         {candidate.roomId && <a className="schedule-room secondary" href={`/interview/${encodeURIComponent(candidate.roomId)}?mode=${candidate.callMode ?? "video"}`} target="_blank" rel="noopener noreferrer">Open demo room</a>}
       </div>)}</div>
       {!day.interviews.length && <p className="today-interviews-empty">No interviews scheduled for {day.label.toLowerCase()}.</p>}
-      {day.assignments.length > 0 && <div className="schedule-assignments"><h3>Assignments due <span className="count">{day.assignments.length}</span></h3>{day.assignments.map(({ candidate, assignment }) => <div className="schedule-row" key={`${candidate.req}:${candidate.email}:${assignment.afterRound}`}><span className="schedule-time">{new Date(assignment.dueAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span><div className="schedule-person"><strong>{candidate.name} · {assignment.title}</strong><small>After round {assignment.afterRound + 1} · {assignment.mode} · {assignment.submittedAt ? assignment.reviewedAt ? "Awaiting HR decision" : "Awaiting review" : "Awaiting submission"}</small><small>{jobs.find(job => job.id === candidate.req)?.title ?? candidate.req} · Reviewer: {assignment.reviewer}</small></div><button className="schedule-candidates" type="button" onClick={() => onOpenCandidates(candidate.req)}>View job candidates</button></div>)}</div>}
+      {day.assignments.length > 0 && <div className="schedule-assignments"><h3>Assignments due <span className="count">{day.assignments.length}</span></h3>{day.assignments.map(({ candidate, assignment }) => <div className="schedule-row" key={`${candidate.req}:${candidate.email}:${assignment.afterRound}`}><span className="schedule-time">{new Date(assignment.dueAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span><div className="schedule-person"><strong>{candidate.name} · {assignment.title}</strong><small>After round {assignment.afterRound + 1} · {assignment.mode} · {assignment.submittedAt ? assignment.reviewedAt ? "Awaiting HR decision" : "Awaiting review" : "Awaiting submission"}</small><small>{jobs.find(job => job.id === candidate.req)?.title ?? candidate.req} · Reviewer: {assignment.reviewer}</small></div><button className="schedule-candidates" type="button" onClick={() => onOpenCandidate(candidate.req, candidate.email)}>View candidate</button></div>)}</div>}
     </div></div>
   </section>;
 }
