@@ -26,3 +26,8 @@
 .hiring-reason-badge{display:inline-flex;padding:6px 9px;border-radius:7px;background:#f2f0f5;color:#675e72;font-size:12px;font-weight:650;white-space:nowrap}.hiring-reason-badge.new-position{background:#ecf5ff;color:#255f9c}.hiring-reason-badge.replacement{background:#f3ebff;color:#6936ab}
 .replacement-detail{margin:0 0 30px}.replacement-detail h3{margin-bottom:15px}.replacement-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.replacement-detail-card{display:grid;gap:7px;padding:16px;border:1px solid #e8def4;border-radius:12px;background:#faf7ff}.replacement-detail-card span{color:#7551a0;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.08em}.replacement-detail-card strong{color:#2d1b4c;font-size:14px}.replacement-detail-card small{color:#786a87;font-size:12px}
 @media(max-width:650px){.modal>header{padding:19px}.modal>form,.modal-content{padding:20px}.modal .modal-footer{bottom:-20px;margin:22px -20px -20px;padding:14px 20px}.hiring-reason-options{grid-template-columns:1fr}.hiring-reason-option{min-height:0}}
+
+.title-openings-row{grid-template-columns:minmax(0,1fr) 190px;align-items:start}
+.title-openings-row .replacement-openings{max-width:none;margin-bottom:18px}
+.hiring-reason-section>.request-section-title{margin-top:20px}
+@media (max-width:560px){.title-openings-row{grid-template-columns:1fr}}

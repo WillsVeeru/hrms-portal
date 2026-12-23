@@ -590,3 +590,97 @@ nav>button.nav-active .nav-dot{background:#c9b1ff}
 .candidate-portal-offer-files{display:flex;flex-wrap:wrap;gap:9px}
 .documents-preview-link{display:inline-flex;align-items:center;min-height:38px;margin-top:18px;padding:9px 13px;border-radius:10px;background:#fff;color:#382080;font-size:13px;font-weight:700}.documents-preview-link:hover{background:#ede7ff}.candidate-preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px;padding:12px 15px;border-radius:12px;background:#e9e3f7;color:#4b2a80;font-size:13px;font-weight:700}.candidate-preview-toolbar label{display:flex;align-items:center;gap:9px}.candidate-preview-toolbar select{min-height:36px;padding:6px 10px;border:1px solid #d8c5ee;border-radius:8px;background:#fff;color:#35204f}
 .candidate-table .badge.documents{color:#5b21b6;background:#ede7ff;border-color:#ddd2fe}
+
+/* Recruitment feedback additions */
+.required-mark{color:#d6455d;font-weight:700}
+.skills-input-row{display:flex;gap:8px;align-items:stretch}.skills-input-row input{flex:1}
+.skills-chip-list{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+.skills-chip-list li{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:999px;background:#f0e9fb;color:#5a2d9c;font-size:12px;font-weight:600}
+.skills-chip-list button{width:18px;height:18px;border-radius:50%;line-height:16px;color:#7a4cc0}.skills-chip-list button:hover{background:#dccbf3}
+.skills-required-guard{position:absolute;opacity:0;pointer-events:none;height:1px;width:1px}
+.skills-input{position:relative}
+.panel-select{position:relative}
+.panel-select-value{position:absolute;opacity:0;pointer-events:none;height:1px;width:1px;padding:0;border:0}
+.panel-select-button{width:100%;min-height:42px;text-align:left;padding:10px 36px 10px 12px;border:1px solid #e2dbea;border-radius:9px;background:#fff;font-size:13px;color:#291f3e}
+.panel-select-placeholder{color:#a59bb0}
+.panel-select-menu{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:220px;overflow:auto;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid #e2dbea;border-radius:9px;box-shadow:0 10px 30px #34204726}
+.signature-pad{display:flex;flex-direction:column;gap:8px;max-width:580px}
+.signature-pad-tabs{display:flex;gap:6px}.signature-pad-tabs button{padding:5px 14px;border-radius:999px;border:1px solid #e2dbea;font-size:12px;background:#fff}.signature-pad-tabs button.active{background:#7501ec;border-color:#7501ec;color:#fff}
+.signature-pad-canvas{width:100%;height:auto;aspect-ratio:560/150;border:1px dashed #b9a3dd;border-radius:9px;background:#fff;touch-action:none;cursor:crosshair}.signature-pad-canvas.typed{cursor:default;pointer-events:none}
+.signature-pad-typed{padding:9px 12px;border:1px solid #e2dbea;border-radius:9px;font-size:14px}
+.signature-pad-actions{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8e7c9a}
+.signature-stamp-line{font-size:12px;color:#5a4a6b}.signature-stamp-line img{height:28px;vertical-align:middle;margin-right:8px;border:1px solid #eadff5;border-radius:4px;background:#fff}
+.final-approval-card,.email-log{border:1px solid #e8ddf1;border-radius:12px;padding:18px 20px;margin-top:18px;background:#fff}
+.final-approval-card h3,.email-log h3{margin-bottom:6px}
+.final-approval-round{border-top:1px solid #f0e9f7;padding:10px 0;font-size:12px}.final-approval-round p{margin:4px 0;color:#6d5f7d}
+.email-log ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.email-log li{font-size:12px;border-top:1px solid #f0e9f7;padding-top:8px}.email-log li small{display:block;color:#9b8fa8}
+.stage-save-bar{display:flex;gap:10px;align-items:center;margin:12px 0;padding:12px 14px;border-radius:9px;background:#f6efff;font-size:12px;color:#5a2d9c}
+.doc-detail-input{margin-top:6px}
+.offer-preview{width:100%;height:640px;border:1px solid #e2dbea;border-radius:9px;background:#fff}
+.candidate-portal-document{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #f0e9f7}.post-interview-document{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid #f0e9f7;font-size:12px}
+.panel-select .panel-select-menu label{display:flex;flex-direction:row;gap:10px;align-items:center;justify-content:flex-start;text-align:left;padding:8px 10px;border-radius:6px;font-size:13px;color:#291f3e;cursor:pointer;margin:0}
+.panel-select .panel-select-menu label:hover{background:#f6f0fc}
+.panel-select .panel-select-menu li{margin:0;padding:0}
+.panel-select .panel-select-menu input[type=checkbox],.modal .field .panel-select .panel-select-menu input[type=checkbox]{width:16px;height:16px;min-height:0;padding:0;margin:0;flex:none;accent-color:#7501ec}
+
+/* Consistent fields across the recruitment flow */
+.post-interview-form,.candidate-round-form{align-items:start}
+.post-interview-form label>span,.candidate-round-form label>span,.candidate-portal-form label>span{display:block}
+.post-interview-form input,.candidate-round-form input,.candidate-round-form textarea,.candidate-portal-form input:not([type=checkbox]),.candidate-portal-form textarea{border-color:#e8e5ed;border-radius:8px;color:#302b42;font-size:13px;font-family:inherit}
+.post-interview-form input:focus,.candidate-round-form input:focus,.candidate-round-form textarea:focus,.candidate-portal-form input:focus,.candidate-portal-form textarea:focus{outline:2px solid var(--violet);outline-offset:2px;border-color:var(--violet)}
+.post-interview-form .custom-select,.candidate-round-form .custom-select{display:block;width:100%}
+.post-interview-form>button,.candidate-round-form>button{align-self:end;min-height:40px;padding-top:0;padding-bottom:0}
+.documents-dashboard-toolbar label{display:flex;align-items:center;gap:10px}.documents-dashboard-toolbar .custom-select{min-width:190px}
+.panel-select-button{border-color:#e8e5ed;border-radius:8px;min-height:40px;padding:9px 36px 9px 12px;font-size:13px;font-family:inherit;color:#302b42;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237501ec' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
+.panel-select-button:hover{border-color:#cdb7ed}.panel-select-button:focus-visible{outline:2px solid var(--violet);outline-offset:2px;border-color:var(--violet)}
+.panel-select-menu{border-color:#e8e5ed;border-radius:8px}
+.skills-input-row input{border-radius:8px;border-color:#e8e5ed;font-size:13px}
+.signature-pad-upload{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#665a78}
+.signature-pad-upload input{padding:8px;border:1px solid #e8e5ed;border-radius:8px;background:#fff;font-size:12px}
+
+/* Documents, compensation & offer */
+.post-interview-review{padding:20px;border-color:#e9e0f5;background:#fdfcff}
+.pi-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:2px 0 12px}.pi-section-head h4{margin:0}.pi-section-head span{font-size:12px;color:#7e718c}
+.pi-section-head:not(:first-child){margin-top:22px}
+.pi-person{display:flex;gap:16px;align-items:center;padding:16px;border:1px solid #ece5f5;border-radius:12px;background:#fff}
+.pi-avatar{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:#ede7ff;color:#5b21b6;font-weight:800;font-size:15px}
+.post-interview-review .pi-person dl{flex:1;gap:12px 24px}
+.post-interview-review .pi-person dd{overflow-wrap:anywhere}
+.doc-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.doc-card{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #ece5f5;border-radius:12px;background:#fff;min-width:0}
+.doc-card.signed{border-color:#bfe6d0;background:#fbfffd}.doc-card.missing{border-color:#f0cdd5;background:#fffafb}
+.doc-card header{display:flex;align-items:center;gap:10px}.doc-card h5{flex:1;margin:0;font-size:13px;font-weight:650;color:#291b4b;line-height:1.35}
+.doc-card-icon{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:8px;background:#f1ebfb;color:#6d3bc4;font-size:14px;font-weight:700}
+.doc-card.signed .doc-card-icon{background:#dff5e8;color:#1b7a4b}.doc-card.missing .doc-card-icon{background:#fde4e9;color:#c0334f}
+.doc-chip{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#efe9fa;color:#5b21b6;white-space:nowrap}.doc-chip.signed{background:#dff5e8;color:#1b7a4b}.doc-chip.missing{background:#fde4e9;color:#c0334f}
+.doc-card-detail{padding:9px 12px;border-radius:9px;background:#f8f5fc}.doc-card-detail small{display:block;font-size:11px;color:#8a7d97;margin-bottom:2px}.doc-card-detail strong{font-size:13px;color:#2a1d46;overflow-wrap:anywhere;letter-spacing:.2px}
+.doc-card-file{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #eee8f4;border-radius:9px}
+.doc-file-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:7px;background:#ede7ff;color:#5b21b6;font-size:10px;font-weight:800}
+.doc-card-file>div{flex:1;min-width:0}.doc-card-file strong{display:block;font-size:12px;color:#2a1d46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.doc-card-file small{font-size:11px;color:#8a7d97}
+.doc-file-link{padding:6px 12px;border:1px solid #d9c9f2;border-radius:8px;font-size:12px;font-weight:650;color:#5b21b6;text-decoration:none!important;background:#fff}.doc-file-link:hover{background:#f6f0fc}
+.doc-card-missing{margin:0;font-size:12px;color:#c0334f}
+.doc-card-actions{margin-top:auto}.doc-sign-button{width:auto;min-height:34px;padding:6px 14px;font-size:12px}
+.doc-card-signed{display:flex;align-items:center;gap:10px;margin-top:auto;padding:8px 10px;border-radius:9px;background:#eefaf3}.doc-card-signed img{height:34px;width:auto;max-width:90px;object-fit:contain;border-radius:4px;background:#fff;border:1px solid #cfe9db}
+.doc-card-signed strong{display:block;font-size:12px;color:#17623d}.doc-card-signed small{font-size:11px;color:#4f7a63}
+.doc-card-sign{margin-top:auto}
+.offer-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.offer-tiles>div{padding:12px 14px;border:1px solid #ece5f5;border-radius:11px;background:#fff}.offer-tiles small{display:block;font-size:11px;color:#8a7d97;margin-bottom:4px}.offer-tiles strong{font-size:13px;color:#2a1d46;overflow-wrap:anywhere}
+.offer-tiles .total{background:#f1e9fc;border-color:#d9c9f2}.offer-tiles .total strong{color:#4b1d94}
+@media (max-width:820px){.doc-card-grid{grid-template-columns:1fr}.offer-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pi-person{flex-direction:column;align-items:flex-start}}
+
+/* Review decision panels */
+.review-intro{margin:0 0 14px;font-size:13px;color:#7e718c}
+.review-decision{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px;align-items:stretch}
+.review-option{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #ece5f5;border-radius:12px;background:#fff}
+.review-option.approve{border-color:#bfe6d0;background:#fbfffd}
+.review-option h5{margin:0;font-size:14px;color:#291b4b}.review-option p{margin:0;font-size:12px;color:#7e718c}
+.review-option label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#665a78}
+.review-option textarea{width:100%;min-height:76px;padding:9px 11px;border:1px solid #e8e5ed;border-radius:8px;font:13px inherit;font-family:inherit;color:#302b42;resize:vertical}
+.review-option textarea:focus{outline:2px solid var(--violet);outline-offset:2px;border-color:var(--violet)}
+.review-option button{align-self:flex-start;margin-top:auto;min-height:38px}
+.review-signature{margin:0 0 14px}.review-signature img{height:44px;max-width:140px}
+.post-interview-review .offer-preview{margin-top:14px}
+@media (max-width:820px){.review-decision{grid-template-columns:1fr}}
+/* Banner buttons stay white on every hero banner */
+.recruitment-hero .heading-actions .primary,.requisition-detail-heading .heading-actions .primary,.recruitment-hero .heading-actions .secondary,.requisition-detail-heading .heading-actions .secondary{background:#fff;border-color:#fff;color:#241169;box-shadow:0 5px 14px #12054b29}
+.recruitment-hero .heading-actions .primary:hover,.requisition-detail-heading .heading-actions .primary:hover,.recruitment-hero .heading-actions .secondary:hover,.requisition-detail-heading .heading-actions .secondary:hover{background:#f1eaff;border-color:#f1eaff;color:#241169}

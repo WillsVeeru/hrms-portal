@@ -2,9 +2,36 @@
 
 import { useState, type FormEvent } from "react";
 import type { CandidateApplication, PostInterviewProcess } from "./CandidateWorkspace";
-import { readDemoFile } from "./candidateFiles";
+import SignaturePad from "./SignaturePad";
+import CustomSelect from "./CustomSelect";
+import { FileLink, fileSignatureContent } from "./candidateFiles";
+import { DOCUMENT_NAMES, documentSpec } from "./recruitmentConfig";
+import { createSignature, offerLetterFile, renderOfferLetter, type OfferLetterData, type SignatureMethod, type SignatureStamp } from "./offerLetter";
 
-const documentChoices = ["Aadhaar", "PAN", "Payslips", "Bank statements"];
+type PendingSignature = { image: string; method: SignatureMethod };
+
+function DocumentRow({ name, process, reviewer, onSign }: { name: string; process: PostInterviewProcess; reviewer: string; onSign: (name: string, stamp: SignatureStamp) => void }) {
+  const [signing, setSigning] = useState(false);
+  const [pending, setPending] = useState<PendingSignature | null>(null);
+  const file = process.documents?.[name];
+  const detail = process.documentDetails?.[name];
+  const stamp = process.documentSignatures?.[name];
+  async function sign() {
+    if (!file || !pending) return;
+    onSign(name, await createSignature((await fileSignatureContent(file)) + (detail ?? ""), { name: reviewer, title: "HR" }, pending.image, pending.method));
+    setSigning(false);
+    setPending(null);
+  }
+  const spec = documentSpec(name);
+  const status = !file ? "Missing" : stamp ? "Signed" : "Received";
+  const size = file ? (file.size >= 1024 * 1024 ? `${(file.size / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`) : "";
+  return <article className={`doc-card ${status.toLowerCase()}`}>
+    <header><span className="doc-card-icon" aria-hidden="true">{stamp ? "✓" : file ? "▤" : "!"}</span><h5>{name}</h5><span className={`doc-chip ${status.toLowerCase()}`}>{status}</span></header>
+    {detail && <div className="doc-card-detail"><small>{spec?.detail?.label ?? "Details"}</small><strong>{detail}</strong></div>}
+    {file ? <div className="doc-card-file"><span className="doc-file-icon" aria-hidden="true">PDF</span><div><strong title={file.name}>{file.name}</strong><small>{size}</small></div><FileLink className="doc-file-link" file={file}>Open</FileLink></div> : <p className="doc-card-missing">Not submitted by the candidate.</p>}
+    {stamp ? <div className="doc-card-signed"><img src={stamp.image} alt={`Signature of ${stamp.name}`}/><div><strong>Signed by {stamp.name}</strong><small>{new Date(stamp.signedAt).toLocaleString()} · digest {stamp.digest.slice(0, 12)}…</small></div></div> : file && (signing ? <div className="doc-card-sign"><SignaturePad signerName={reviewer} onChange={(image, method) => setPending(image ? { image, method } : null)}/><div className="post-interview-actions"><button className="primary" type="button" disabled={!pending} onClick={sign}>Apply signature</button><button className="secondary" type="button" onClick={() => { setSigning(false); setPending(null); }}>Cancel</button></div></div> : <div className="doc-card-actions"><button className="secondary doc-sign-button" type="button" onClick={() => setSigning(true)}>Sign as verified by HR</button></div>)}
+  </article>;
+}
 
 export default function PostInterviewWorkflow({ candidate, jobTitle, reviewer, onChange }: {
   candidate: CandidateApplication;
@@ -14,6 +41,10 @@ export default function PostInterviewWorkflow({ candidate, jobTitle, reviewer, o
 }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [offerDraft, setOfferDraft] = useState<OfferLetterData | null>(null);
+  const [offerSignature, setOfferSignature] = useState<PendingSignature | null>(null);
+  const [editingOffer, setEditingOffer] = useState(false);
+  const [terms, setTerms] = useState<{ currency: string; base: number; allowance: number; bonus: number; startDate: string } | null>(null);
   const process = candidate.postInterview;
   const portalUrl = process && typeof window !== "undefined" ? `${window.location.origin}/candidate/${process.token}` : "";
 
@@ -55,25 +86,62 @@ export default function PostInterviewWorkflow({ candidate, jobTitle, reviewer, o
     save({ status: "Signed correction requested", correctionNote, expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() }, `HR requested corrected signed documents: ${correctionNote}`);
   }
 
-  async function sendOffer(event: FormEvent<HTMLFormElement>) {
+  const offerEditable = !!process && ["Offer sent", "Signed correction requested"].includes(process.status) && !!process.offerLetter;
+  const offerFormOpen = process?.status === "Verified" || (editingOffer && offerEditable);
+
+  function startEditingOffer() {
+    const letter = process?.offerLetter;
+    if (!offerEditable || !letter) return;
+    setTerms({ currency: letter.currency, base: letter.base, allowance: letter.allowance, bonus: letter.bonus, startDate: letter.startDate });
+    setOfferDraft(null);
+    setOfferSignature(null);
+    setEditingOffer(true);
+    setError("");
+  }
+
+  function cancelEditingOffer() {
+    setEditingOffer(false);
+    setOfferDraft(null);
+    setOfferSignature(null);
+    setTerms(null);
+  }
+
+  function generateOffer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (process?.status !== "Verified") return;
+    if (!process || !offerFormOpen) return;
     const data = new FormData(event.currentTarget);
     const base = Number(data.get("base"));
     const allowance = Number(data.get("allowance"));
     const bonus = Number(data.get("bonus"));
-    const currency = String(data.get("currency") ?? "INR");
     const startDate = String(data.get("startDate") ?? "");
-    const offerFiles = data.getAll("offerDocuments").filter((file): file is File => file instanceof File && file.size > 0);
-    if (base <= 0 || allowance < 0 || bonus < 0 || !startDate || !offerFiles.length) { setError("Complete the salary breakup, start date, and offer documents."); return; }
-    try {
-      const offerDocuments = await Promise.all(offerFiles.map(readDemoFile));
-      const sentAt = new Date().toISOString();
-      save({ status: "Offer sent", expiresAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(), compensation: { currency, base, allowance, bonus, startDate, offerDocuments, sentAt } }, "Offer and salary breakup shared with candidate", { stage: "Offer", offer: { salary: String(base + allowance + bonus), currency, startDate, note: "Salary breakup and offer documents available in candidate portal", status: "Sent", updatedAt: sentAt } });
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to attach offer document."); }
+    if (!(base > 0) || allowance < 0 || bonus < 0 || !startDate) { setError("Complete the salary breakup and start date."); return; }
+    const previous = editingOffer ? process.offerLetter : undefined;
+    const revision = previous ? Number(/-R(\d+)$/.exec(previous.reference)?.[1] ?? 1) + 1 : 0;
+    setTerms({ currency: String(data.get("currency") ?? "INR"), base, allowance, bonus, startDate });
+    setOfferDraft({ reference: previous ? `${previous.reference.replace(/-R\d+$/, "")}-R${revision}` : `TEK-OFR-${new Date().getFullYear()}-${process.token.slice(0, 6).toUpperCase()}`, date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" }), companyName: "Tekreant", candidateName: process.basicDetails?.fullName ?? candidate.name, candidateEmail: process.basicDetails?.email ?? candidate.email, candidateAddress: process.basicDetails?.address ?? "", jobTitle, currency: String(data.get("currency") ?? "INR"), base, allowance, bonus, startDate, signatoryName: reviewer, signatoryTitle: "HR" });
+    setOfferSignature(null);
+    setError("");
   }
 
-  if (!process) return <section className="post-interview-card" aria-label="Document collection"><div className="post-interview-title"><span className="post-interview-step">01</span><div><h3>Document collection</h3><p>Interview rounds are complete. Choose what the candidate should submit.</p></div></div><form onSubmit={requestDocuments}><div className="document-choice-grid">{documentChoices.map(name => <label key={name}><input type="checkbox" name="document" value={name} defaultChecked/> {name}</label>)}</div><button className="primary" type="submit">Create candidate link</button></form><p className="demo-note">Demo preview: use sample files only. The link and files are stored in this browser.</p>{error && <p className="candidate-edit-error" role="alert">{error}</p>}</section>;
+  async function releaseOffer() {
+    if (!process || !offerFormOpen || !offerDraft) return;
+    if (!offerSignature) { setError("Sign the offer letter before releasing it."); return; }
+    const hrSignature = await createSignature(renderOfferLetter(offerDraft), { name: reviewer, title: offerDraft.signatoryTitle }, offerSignature.image, offerSignature.method);
+    const signed: OfferLetterData = { ...offerDraft, hrSignature };
+    const sentAt = new Date().toISOString();
+    const { currency, base, allowance, bonus, startDate } = signed;
+    save({ status: "Offer sent", expiresAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(), offerLetter: signed, signedDocuments: undefined, acceptedAt: undefined, correctionNote: undefined, compensation: { currency, base, allowance, bonus, startDate, offerDocuments: [offerLetterFile(signed)], sentAt } }, editingOffer ? `Offer letter revised, re-signed by ${reviewer} and resent to candidate` : `Offer letter generated, digitally signed by ${reviewer} and released to candidate`, { stage: "Offer", offer: { salary: String(base + allowance + bonus), currency, startDate, note: "Generated offer letter signed by HR and available in candidate portal", status: "Sent", updatedAt: sentAt } });
+    setOfferDraft(null);
+    setOfferSignature(null);
+    setEditingOffer(false);
+    setTerms(null);
+  }
+
+  async function signDocument(name: string, stamp: SignatureStamp) {
+    save({ documentSignatures: { ...(process?.documentSignatures ?? {}), [name]: stamp } }, `${name} digitally signed by ${reviewer}`);
+  }
+
+  if (!process) return <section className="post-interview-card" aria-label="Document collection"><div className="post-interview-title"><span className="post-interview-step">01</span><div><h3>Document collection</h3><p>Final approval is confirmed. Choose what the candidate should submit; every requested item is mandatory.</p></div></div><form onSubmit={requestDocuments}><div className="document-choice-grid">{DOCUMENT_NAMES.map(name => <label key={name}><input type="checkbox" name="document" value={name} defaultChecked/> {name}{documentSpec(name)?.detail ? <small> · number/details + upload</small> : <small> · upload</small>} <b className="required-mark" aria-label="mandatory">*</b></label>)}</div><button className="primary" type="submit">Create candidate link</button></form><p className="demo-note">Demo preview: use sample files only. The link and files are stored in this browser.</p>{error && <p className="candidate-edit-error" role="alert">{error}</p>}</section>;
 
   const mailSubject = encodeURIComponent(`Next steps for ${jobTitle}`);
   const requestMessage = process.status === "Correction requested" || process.status === "Signed correction requested" ? `Please update your submission: ${process.correctionNote}` : process.status === "Offer sent" ? "Your offer and salary breakup are ready for review. Please submit the signed documents when you are ready." : "Please review and submit the requested information.";
@@ -81,12 +149,12 @@ export default function PostInterviewWorkflow({ candidate, jobTitle, reviewer, o
   return <section className="post-interview-card" aria-label="Document and offer workflow"><div className="post-interview-title"><span className="post-interview-step">02</span><div><h3>Documents, compensation & offer</h3><p>Candidate status: <strong>{process.status}</strong></p></div></div>
     <div className="post-interview-link"><div><small>CANDIDATE ACCESS</small><p>{portalUrl}</p><span>Expires {new Date(process.expiresAt).toLocaleString()}</span></div><div className="post-interview-actions"><button type="button" className="secondary" onClick={async () => { try { await navigator.clipboard.writeText(portalUrl); setNotice("Link copied"); } catch { setNotice("Copy the link shown here."); } }}>Copy link</button><a className="secondary" href={`mailto:${encodeURIComponent(candidate.email)}?subject=${mailSubject}&body=${mailBody}`}>Prepare email</a><a className="secondary" href={portalUrl} target="_blank" rel="noopener noreferrer">Preview journey</a>{process.status !== "Completed" && <button className="secondary" type="button" onClick={renewLink}>Renew link</button>}</div></div>
     {notice && <p className="form-hint" role="status">{notice}</p>}
-    {process.basicDetails && <div className="post-interview-review"><h4>Submitted details</h4><dl><div><dt>Name</dt><dd>{process.basicDetails.fullName}</dd></div><div><dt>Email</dt><dd>{process.basicDetails.email}</dd></div><div><dt>Phone</dt><dd>{process.basicDetails.phone}</dd></div><div><dt>Address</dt><dd>{process.basicDetails.address}</dd></div></dl><h4>Documents</h4><div className="post-interview-files">{process.requestedDocuments.map(name => <div key={name}><span>{name}</span>{process.documents?.[name] ? <a href={process.documents[name].dataUrl} download={process.documents[name].name}>Review {process.documents[name].name}</a> : <strong>Missing</strong>}</div>)}</div>{process.submittedAt && <p className="form-hint">Submitted {new Date(process.submittedAt).toLocaleString()}</p>}</div>}
-    {process.status === "Submitted" && <div className="post-interview-review"><h4>HR document review</h4><p>Check the details and sample documents before proceeding.</p><form className="post-interview-correction" onSubmit={requestCorrection}><label>Correction request<textarea name="correctionNote" placeholder="Explain what needs updating"/></label><button className="secondary" type="submit">Request correction</button></form><button className="primary" type="button" onClick={() => save({ status: "Verified", verifiedAt: new Date().toISOString(), verifiedBy: reviewer, correctionNote: undefined }, `Documents verified by ${reviewer}`)}>Verify documents</button></div>}
+    {process.basicDetails && <div className="post-interview-review"><div className="pi-section-head"><h4>Submitted details</h4></div><div className="pi-person"><span className="pi-avatar" aria-hidden="true">{process.basicDetails.fullName.split(" ").map(part => part[0]).slice(0, 2).join("").toUpperCase()}</span><dl><div><dt>Name</dt><dd>{process.basicDetails.fullName}</dd></div><div><dt>Email</dt><dd>{process.basicDetails.email}</dd></div><div><dt>Phone</dt><dd>{process.basicDetails.phone}</dd></div><div><dt>Address</dt><dd>{process.basicDetails.address}</dd></div></dl></div><div className="pi-section-head"><h4>Documents</h4><span>{process.requestedDocuments.filter(name => process.documents?.[name]).length} of {process.requestedDocuments.length} received · {process.requestedDocuments.filter(name => process.documentSignatures?.[name]).length} signed</span></div><div className="doc-card-grid">{process.requestedDocuments.map(name => <DocumentRow key={name} name={name} process={process} reviewer={reviewer} onSign={signDocument}/>)}</div>{process.submittedAt && <p className="form-hint">Submitted {new Date(process.submittedAt).toLocaleString()}</p>}</div>}
+    {process.status === "Submitted" && <div className="post-interview-review"><div className="pi-section-head"><h4>HR document review</h4><span className="doc-chip">Awaiting your review</span></div><p className="review-intro">Check the details and documents above, then verify them or ask the candidate for a correction.</p><div className="review-decision"><section className="review-option approve"><h5>Everything looks right</h5><p>Verifying unlocks offer letter generation.</p><button className="primary" type="button" onClick={() => save({ status: "Verified", verifiedAt: new Date().toISOString(), verifiedBy: reviewer, correctionNote: undefined }, `Documents verified by ${reviewer}`)}>Verify documents</button></section><form className="review-option" onSubmit={requestCorrection}><h5>Something needs fixing</h5><label><span>Correction request</span><textarea name="correctionNote" placeholder="Explain what needs updating"/></label><button className="secondary" type="submit">Request correction</button></form></div></div>}
     {process.status === "Correction requested" && <p className="post-interview-alert">Awaiting candidate update: {process.correctionNote}</p>}
-    {process.status === "Verified" && <div className="post-interview-review"><h4>Prepare compensation & offer</h4><p>Enter annual amounts and attach the offer documents for the candidate to review.</p><form className="post-interview-form" onSubmit={sendOffer}><label>Currency<select name="currency" defaultValue="INR"><option value="INR">INR</option><option value="USD">USD</option><option value="EUR">EUR</option></select></label><label>Base salary<input name="base" type="number" min="1" required/></label><label>Allowances<input name="allowance" type="number" min="0" defaultValue="0" required/></label><label>Bonus<input name="bonus" type="number" min="0" defaultValue="0" required/></label><label>Proposed start date<input name="startDate" type="date" required/></label><label>Offer documents<input name="offerDocuments" type="file" accept=".pdf,.png,.jpg,.jpeg" multiple required/></label><button className="primary" type="submit">Share offer with candidate</button></form></div>}
-    {process.compensation && <div className="post-interview-review"><h4>Offer shared</h4><p>{process.compensation.currency} {(process.compensation.base + process.compensation.allowance + process.compensation.bonus).toLocaleString()} annually · Start {process.compensation.startDate}</p><div className="post-interview-files">{process.compensation.offerDocuments.map((file, index) => <div key={`${file.name}:${index}`}><span>Offer document {index + 1}</span><a href={file.dataUrl} download={file.name}>Review {file.name}</a></div>)}</div></div>}
-    {process.status === "Signed submitted" && <div className="post-interview-review"><h4>Signed documents received</h4><div className="post-interview-files">{process.signedDocuments?.map((file, index) => <div key={`${file.name}:${index}`}><span>Signed document {index + 1}</span><a href={file.dataUrl} download={file.name}>Review {file.name}</a></div>)}</div><p>Confirm the signed documents before completing the offer.</p><form className="post-interview-correction" onSubmit={requestSignedCorrection}><label>Correction request<textarea name="correctionNote" placeholder="Explain what needs to be corrected"/></label><button className="secondary" type="submit">Request signed update</button></form><button className="primary" type="button" onClick={() => { const at = new Date().toISOString(); save({ status: "Completed", completedAt: at }, `Signed offer verified by ${reviewer}`, { offer: candidate.offer ? { ...candidate.offer, status: "Accepted", updatedAt: at } : undefined }); }}>Verify signed offer</button></div>}
+    {offerFormOpen && <div className="post-interview-review"><h4>{editingOffer ? "Edit offer letter" : "Generate offer letter"}</h4><p>Enter the annual amounts. The approved offer letter template is filled automatically with the candidate&apos;s details, then signed by HR before release.</p>{!offerDraft ? <form className="post-interview-form" onSubmit={generateOffer}><label>Currency<CustomSelect name="currency" defaultValue={terms?.currency ?? "INR"} className="field-select" aria-label="Currency" options={["INR", "USD", "EUR"].map(value => ({ value, label: value }))}/></label><label><span>Base salary <b className="required-mark">*</b></span><input name="base" type="number" min="1" required defaultValue={terms?.base}/></label><label>Allowances<input name="allowance" type="number" min="0" defaultValue={terms?.allowance ?? 0} required/></label><label>Bonus<input name="bonus" type="number" min="0" defaultValue={terms?.bonus ?? 0} required/></label><label><span>Proposed start date <b className="required-mark">*</b></span><input name="startDate" type="date" required defaultValue={terms?.startDate}/></label><button className="primary" type="submit">Generate offer letter</button>{editingOffer && <button className="secondary" type="button" onClick={cancelEditingOffer}>Cancel edit</button>}</form> : <div><iframe className="offer-preview" title="Offer letter preview" sandbox="" srcDoc={renderOfferLetter(offerDraft)}/><h4>Sign as {reviewer} <b className="required-mark">*</b></h4><SignaturePad signerName={reviewer} onChange={(image, method) => setOfferSignature(image ? { image, method } : null)}/><div className="post-interview-actions"><button className="secondary" type="button" onClick={() => setOfferDraft(null)}>Edit terms</button><button className="primary" type="button" disabled={!offerSignature} onClick={releaseOffer}>{editingOffer ? "Sign & resend offer" : "Sign & release offer"}</button>{editingOffer && <button className="secondary" type="button" onClick={cancelEditingOffer}>Cancel edit</button>}</div></div>}</div>}
+    {process.compensation && <div className="post-interview-review"><div className="pi-section-head"><h4>Offer shared</h4>{process.offerLetter && <span>{process.offerLetter.reference}</span>}</div><div className="offer-tiles"><div><small>Base salary</small><strong>{process.compensation.currency} {process.compensation.base.toLocaleString("en-IN")}</strong></div><div><small>Allowances</small><strong>{process.compensation.currency} {process.compensation.allowance.toLocaleString("en-IN")}</strong></div><div><small>Bonus</small><strong>{process.compensation.currency} {process.compensation.bonus.toLocaleString("en-IN")}</strong></div><div className="total"><small>Total annual</small><strong>{process.compensation.currency} {(process.compensation.base + process.compensation.allowance + process.compensation.bonus).toLocaleString("en-IN")}</strong></div><div><small>Start date</small><strong>{process.compensation.startDate}</strong></div></div><div className="doc-card-grid">{process.compensation.offerDocuments.map((file, index) => <article className="doc-card received" key={`${file.name}:${index}`}><div className="doc-card-file"><span className="doc-file-icon" aria-hidden="true">DOC</span><div><strong title={file.name}>{file.name}</strong><small>Offer letter {index + 1}</small></div><FileLink className="doc-file-link" file={file}>Open</FileLink></div></article>)}</div>{offerEditable && !editingOffer && <div className="post-interview-actions"><button className="secondary" type="button" onClick={startEditingOffer}>Edit & resend offer</button></div>}{process.offerLetter?.hrSignature && <p className="signature-stamp-line"><img src={process.offerLetter.hrSignature.image} alt="HR signature"/>Digitally signed by {process.offerLetter.hrSignature.name} · {new Date(process.offerLetter.hrSignature.signedAt).toLocaleString()}</p>}</div>}
+    {process.status === "Signed submitted" && <div className="post-interview-review"><div className="pi-section-head"><h4>Signed documents received</h4><span className="doc-chip">Awaiting your review</span></div>{process.acceptedAt && <p className="review-intro">Candidate accepted the offer on {new Date(process.acceptedAt).toLocaleString()}.</p>}{process.offerLetter?.candidateSignature && <div className="doc-card-signed review-signature"><img src={process.offerLetter.candidateSignature.image} alt="Candidate signature"/><div><strong>Signed by {process.offerLetter.candidateSignature.name} ({process.offerLetter.candidateSignature.method})</strong><small>{new Date(process.offerLetter.candidateSignature.signedAt).toLocaleString()} · digest {process.offerLetter.candidateSignature.digest.slice(0, 12)}…</small></div></div>}<div className="doc-card-grid">{process.signedDocuments?.map((file, index) => <article className="doc-card received" key={`${file.name}:${index}`}><div className="doc-card-file"><span className="doc-file-icon" aria-hidden="true">DOC</span><div><strong title={file.name}>{file.name}</strong><small>Signed document {index + 1}</small></div><FileLink className="doc-file-link" file={file}>Open</FileLink></div></article>)}</div>{process.offerLetter?.candidateSignature && <iframe className="offer-preview" title="Signed offer letter" sandbox="" srcDoc={renderOfferLetter(process.offerLetter)}/>}<div className="review-decision"><section className="review-option approve"><h5>Signed offer is correct</h5><p>Verifying completes the offer and lets HR mark the candidate Hired.</p><button className="primary" type="button" onClick={() => { const at = new Date().toISOString(); save({ status: "Completed", completedAt: at }, `Signed offer verified by ${reviewer}`, { offer: candidate.offer ? { ...candidate.offer, status: "Accepted", updatedAt: at } : undefined }); }}>Verify signed offer</button></section><form className="review-option" onSubmit={requestSignedCorrection}><h5>Needs a correction</h5><label><span>Correction request</span><textarea name="correctionNote" placeholder="Explain what needs to be corrected"/></label><button className="secondary" type="submit">Request signed update</button></form></div></div>}
     {process.status === "Signed correction requested" && <p className="post-interview-alert">Awaiting corrected signed documents: {process.correctionNote}</p>}
     {process.status === "Completed" && <p className="post-interview-success">Signed offer verified. HR can mark the candidate Hired and begin onboarding.</p>}
     {error && <p className="candidate-edit-error" role="alert">{error}</p>}

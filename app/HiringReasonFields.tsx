@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 export type HiringReason = "New position" | "Replacement";
 export type ReplacementPosition = { employeeName: string; employeeId: string; vacancyDate: string };
 
-export default function HiringReasonFields({ initialReason = "New position", initialOpenings = 1, positions = [] }: {
+export default function HiringReasonFields({ initialReason = "New position", initialOpenings = 1, positions = [], titleField }: {
+  titleField?: ReactNode;
   initialReason?: HiringReason;
   initialOpenings?: number;
   positions?: ReplacementPosition[];
@@ -23,9 +24,12 @@ export default function HiringReasonFields({ initialReason = "New position", ini
         <span><strong>{option.value}</strong><small>{option.description}</small></span>
       </label>)}
     </div>
-    {reason === "New position" && <input type="hidden" name="openings" value={initialReason === "New position" ? initialOpenings : 1} />}
+    <h3 className="request-section-title">Position details</h3>
+    <div className="form-grid title-openings-row">
+      {titleField}
+      <label className="field replacement-openings">Number of openings *<input name="openings" type="number" min="1" max="100" required value={openings} onChange={event => setOpenings(Math.max(1, Math.min(100, Number(event.target.value) || 1)))} /></label>
+    </div>
     {reason === "Replacement" && <div className="hiring-replacement-fields">
-      <label className="field replacement-openings">Number of openings<input name="openings" type="number" min="1" max="100" required value={openings} onChange={event => setOpenings(Math.max(1, Math.min(100, Number(event.target.value) || 1)))} /></label>
       <p>Enter one employee for each of the {openings} replacement {openings === 1 ? "opening" : "openings"}.</p>
       {Array.from({ length: openings }, (_, index) => <div className="replacement-position" key={index}>
         <h4>Replacement {index + 1}</h4>

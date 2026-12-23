@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import CustomSelect from "./CustomSelect";
+import PanelSelect from "./PanelSelect";
 
 export const INTERVIEW_MODE_OPTIONS = [
   { value: "Virtual", label: "Virtual (video call)" },
@@ -27,8 +28,10 @@ export const DEFAULT_INTERVIEW_PLAN: InterviewStage[] = [
 
 export function InterviewPlanEditor({
   initialPlan,
+  people = [],
 }: {
   initialPlan: InterviewStage[];
+  people?: string[];
 }) {
   const [stages, setStages] = useState(() =>
     initialPlan.map((stage) => ({ ...stage, mode: stage.mode ?? "Virtual" })),
@@ -79,18 +82,19 @@ export function InterviewPlanEditor({
                 placeholder="e.g. Technical interview"
               />
             </label>
-            <label className="field">
-              Interviewer / owner *
-              <input
+            <div className="field">
+              <span>Panel details *</span>
+              <PanelSelect
+                key={`${index}-${stages.length}`}
+                aria-label={`Panel for round ${index + 1}`}
                 name="interviewInterviewer"
                 required
-                value={stage.interviewer}
-                onChange={(event) =>
-                  updateStage(index, { interviewer: event.target.value })
-                }
-                placeholder="e.g. Priya Nair or Technical Lead"
+                people={people}
+                defaultValue={stage.interviewer}
+                placeholder="Select panel members"
+                onChange={(value) => updateStage(index, { interviewer: value })}
               />
-            </label>
+            </div>
             <label className="field">
               Interview mode *
               <CustomSelect
