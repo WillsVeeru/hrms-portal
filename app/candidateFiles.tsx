@@ -93,6 +93,16 @@ export async function readDemoFile(file: File, stamp?: DocumentStamp): Promise<C
   return { name: file.name, size: stamped.size, type: file.type, fileId, originalFileId };
 }
 
+// Assignment briefs use the same browser file store, with common office document formats.
+export async function readAssignmentBrief(file: File): Promise<CandidateFile> {
+  if (file.size > MAX_DEMO_FILE_SIZE) throw new Error("The task brief must be under 5 MB.");
+  if (!/\.(pdf|docx?|pptx?|xlsx?|txt)$/i.test(file.name)) throw new Error("Choose a PDF, Word, PowerPoint, Excel, or TXT file.");
+  const fileId = `TASK-${Date.now()}-${crypto.randomUUID()}`;
+  try { await putBlob(fileId, file); }
+  catch { throw new Error("The task brief could not be saved in this browser. Free some browser storage and try again."); }
+  return { name: file.name, size: file.size, type: file.type, fileId };
+}
+
 // Re-applies a (new) signature to a document that was submitted earlier, using its stored original.
 export async function restampDocument(file: CandidateFile, stamp: DocumentStamp): Promise<CandidateFile> {
   const original = file.originalFileId ? await getBlob(file.originalFileId) : undefined;

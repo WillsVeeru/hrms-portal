@@ -41,7 +41,7 @@ function parsePersonal(raw: string | null, name: string, employee: boolean): Rec
   try { const value: unknown = JSON.parse(raw); return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, string> : {}; } catch { return {}; }
 }
 
-export default function UserProfile({ profile, requisitions, candidates, onOpenRequisition, onOpenDocuments, onOpenRecruitment, onOpenCandidate, onScheduleInterview, section, onSectionChange }: {
+export default function UserProfile({ profile, requisitions, candidates, onOpenRequisition, onOpenDocuments, onOpenRecruitment, onOpenCandidate, onScheduleInterview, onOpenInterviews, section, onSectionChange }: {
   section: string;
   onSectionChange: (section: string) => void;
   profile: Profile;
@@ -52,6 +52,7 @@ export default function UserProfile({ profile, requisitions, candidates, onOpenR
   onOpenRecruitment?: () => void;
   onOpenCandidate?: (req: string, email: string) => void;
   onScheduleInterview?: () => void;
+  onOpenInterviews?: () => void;
 }) {
   const setSection = onSectionChange;
   const storedResponses = useSyncExternalStore(
@@ -122,7 +123,7 @@ export default function UserProfile({ profile, requisitions, candidates, onOpenR
         <div className="user-profile-card"><h2>Timeline</h2>{profile.joinedOn ? <div className="user-profile-join"><span className="user-profile-join-year">{new Date(`${profile.joinedOn}T12:00:00`).getFullYear()}</span><div className="user-profile-join-event"><span className="user-profile-join-icon" aria-hidden="true">✓</span><div><strong>Joined Tekreant</strong><small>{new Date(`${profile.joinedOn}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</small></div></div></div> : <p className="user-profile-muted">Joining date not provided.</p>}</div>
       </div>
     </>}
-    {!isEmployee && section === "Activities" && <ActivityManager profile={profile} candidates={candidates} requisitionTitles={Object.fromEntries(requisitions.map(req => [req.id, req.title]))} onOpenCandidate={onOpenCandidate} onScheduleInterview={onScheduleInterview} availablePeople={["Priya Nair", "Aditi Sharma", "Rahul Mehta", "Ananya Rao"]} />}
+    {!isEmployee && section === "Activities" && <ActivityManager profile={profile} candidates={candidates} requisitionTitles={Object.fromEntries(requisitions.map(req => [req.id, req.title]))} onOpenCandidate={onOpenCandidate} onScheduleInterview={onScheduleInterview} onOpenInterviews={onOpenInterviews} availablePeople={["Priya Nair", "Aditi Sharma", "Rahul Mehta", "Ananya Rao"]} />}
 
     {section === "Onboarding" && <OnboardingScreen profileId={profile.id} name={profile.name} onNavigate={setSection} />}
 

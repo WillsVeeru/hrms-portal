@@ -22,6 +22,13 @@
 .account-list strong,.account-list small{display:block}
 .account-list strong{color:#30204a;font-size:13px}
 .account-list small,.account-empty{margin-top:5px;color:#91869e;font-size:12px}
+.account-requisition-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.account-approval-status{display:inline-flex;align-items:center;flex:none;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.2}
+.account-approval-status.pending-approval{background:#fff3d9;color:#8d5900}
+.account-approval-status.approved{background:#e5f6ec;color:#17683d}
+.account-approval-status.rejected{background:#fde9ed;color:#a52d45}
+.account-approval-status.clarification-requested{background:#eee7fc;color:#6435a4}
+@media(max-width:650px){.account-requisition-heading{align-items:flex-start;flex-direction:column;gap:6px}}
 @media(max-width:650px){.account-page{padding:16px}.account-details{grid-template-columns:1fr}}
 .hero-profile-role{display:inline-flex;margin-top:13px;padding:6px 10px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff1a;color:#fff;font-size:12px;font-weight:600}
 .recruitment-hero .hero-right{display:flex;flex-direction:column;align-items:flex-end;gap:16px;margin-left:auto}

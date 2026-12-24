@@ -267,34 +267,24 @@ export default function CustomSelect({
 
   return (
     <div ref={rootRef} className={`custom-select ${className}`}>
-      {name && (
-        <select
+      <input
           className="custom-select-native"
+          type="text"
           name={name}
           value={selectedValue}
           required={required}
           disabled={disabled}
           tabIndex={-1}
           aria-hidden="true"
-          onChange={(event) => {
-            setUncontrolledValue(event.target.value);
-            onChange?.(event.target.value);
-          }}
+          onChange={() => {}}
+          onFocus={() => triggerRef.current?.focus()}
           onInvalid={(event) => {
             event.preventDefault();
             setInvalid(true);
             closeMenu();
             triggerRef.current?.focus();
           }}
-        >
-          <option value="" />
-          {options.map((option) => (
-            <option key={option.value} value={option.value} disabled={option.disabled}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      )}
+      />
       <button
         ref={triggerRef}
         type="button"

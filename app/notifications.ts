@@ -42,7 +42,6 @@ export function notifyForChange(prev: CandidateApplication, changes: Partial<Can
   let candidateToldOutcome = false; // a decision email already tells the candidate about a status change
   const toCandidate = (event: string, subject: string, body: string) => { sent++; queueEmail({ ...base, to: [prev.email], event, subject, body: `Hi ${prev.name},\n\n${body}${signoff}` }); };
   const toTeam = (event: string, subject: string, body: string, extra: string[] = []) => { sent++; queueEmail({ ...base, to: [HR_TEAM, ...extra], event, subject, body: `${body}${signoff}` }); };
-  const toPeople = (event: string, subject: string, body: string, people: string[]) => { if (people.length) { sent++; queueEmail({ ...base, to: people, event, subject, body: `${body}${signoff}` }); } };
 
   if (changes.interviewRounds) {
     for (const round of changes.interviewRounds) {
@@ -95,12 +94,8 @@ export function notifyForChange(prev: CandidateApplication, changes: Partial<Can
   for (const item of changes.assignments ?? []) {
     const old = prev.assignments?.find(entry => entry.afterRound === item.afterRound);
     const label = `assignment "${item.title}"`;
-    if (!old) {
-      toCandidate("Assignment", `New assignment: ${item.title}`, `You have a new ${item.mode.toLowerCase()} ${label} for ${role}.\n\nDue: ${when(item.dueAt)}\n\n${item.instructions}`);
-      toPeople("Assignment", `Assignment assigned: ${prev.name} · ${item.title}`, `${prev.name} was given ${label}. You are the reviewer; it is due ${when(item.dueAt)}.`, [item.reviewer]);
-    } else {
-      if (item.submittedAt && !old.submittedAt) toPeople("Assignment submission", `Assignment submitted: ${prev.name} · ${item.title}`, `${prev.name}'s submission for ${label} is recorded and ready for your review.`, [item.reviewer]);
-      if (item.reviewedAt && !old.reviewedAt) toTeam("Assignment review", `Assignment reviewed: ${prev.name} · ${item.title}`, `${item.reviewedBy} reviewed ${label}: ${item.rating}/5 · ${item.recommendation}. HR can now record a decision.`);
+    if (old) {
+      if (item.reviewedAt && item.reviewedAt !== old.reviewedAt) toTeam("Assignment review", `Assignment reviewed: ${prev.name} · ${item.title}`, `${item.reviewedBy} reviewed ${label}: ${item.rating}/5 · ${item.recommendation}. The reviewer recommendation is the assignment outcome.`);
       if (item.decision && item.decision !== old.decision) {
         candidateToldOutcome = true;
         toCandidate("Assignment outcome", `Update on your application: ${role}`, `Outcome after your ${label}: ${item.decision}.${item.decision === "Proceed" ? " You are moving forward in the process." : item.decision === "Hold" ? " Your application is on hold for now." : " We will not be moving forward with your application."}`);

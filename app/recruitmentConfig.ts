@@ -100,7 +100,6 @@ export const educationSummary = (education: EducationDetails) => `${education.ro
 export const EMPLOYMENT_FIELDS: { key: string; label: string; required?: boolean; type?: string; placeholder: string; wide?: boolean }[] = [
   { key: "Current company", label: "Current company name", required: true, placeholder: "e.g. Razorpay" },
   { key: "Current designation", label: "Current designation", required: true, placeholder: "e.g. Senior Designer" },
-  { key: "Experience (years)", label: "Experience (years)", required: true, type: "number", placeholder: "e.g. 3.5" },
   { key: "Notice period", label: "Notice period", required: true, placeholder: "e.g. 30 days" },
   { key: "Current CTC", label: "Current CTC", required: true, placeholder: "Annual amount" },
   { key: "Expected salary", label: "Expected CTC", required: true, placeholder: "Annual amount" },
@@ -114,9 +113,32 @@ export function employmentFromForm(data: FormData): { profile: Record<string, st
     if (field.required && !value) return { profile, error: `${field.label} is required.` };
     if (value) profile[field.key] = value;
   }
+  const currentFrom = String(data.get("emp:Current from") ?? "");
+  const currentTo = String(data.get("emp:Current to") ?? "");
+  if (!currentFrom || !currentTo || currentFrom > currentTo) return { profile, error: "Enter valid current company dates." };
+  profile["Current from"] = currentFrom;
+  profile["Current to"] = currentTo;
+  const months = (Number(currentTo.slice(0, 4)) - Number(currentFrom.slice(0, 4))) * 12 + Number(currentTo.slice(5)) - Number(currentFrom.slice(5)) + 1;
+  profile["Experience (years)"] = (months / 12).toFixed(1);
+  const companies = data.getAll("previous:company").map(String);
+  const designations = data.getAll("previous:designation").map(String);
+  const from = data.getAll("previous:from").map(String);
+  const to = data.getAll("previous:to").map(String);
+  const ctc = data.getAll("previous:ctc").map(String);
+  const previous = companies.map((company, index) => ({ company: company.trim(), designation: (designations[index] ?? "").trim(), from: (from[index] ?? "").trim(), to: (to[index] ?? "").trim(), ctc: (ctc[index] ?? "").trim(), skills: data.getAll(`previous:skills:${index}`).map(item => String(item).trim()).filter(Boolean).join(", ") }));
+  for (const [index, company] of previous.entries()) {
+    if (!company.company || !company.designation || !company.from || !company.to || !company.ctc) return { profile, error: `Previous company ${index + 1}: complete all required fields.` };
+    if (company.from > company.to) return { profile, error: `Previous company ${index + 1}: the end date must follow the start date.` };
+  }
+  profile["Previous companies"] = JSON.stringify(previous);
   return { profile };
 }
 
 export function employmentSummary(profile: Record<string, string>): string {
-  return EMPLOYMENT_FIELDS.filter(field => profile[field.key]).map(field => `${field.label}: ${profile[field.key]}`).join(" · ");
+  const details = EMPLOYMENT_FIELDS.filter(field => profile[field.key]).map(field => `${field.label}: ${profile[field.key]}`);
+  try {
+    const previous = JSON.parse(profile["Previous companies"] ?? "[]") as { company: string; designation: string; from: string; to: string }[];
+    details.push(...previous.map(item => `${item.company}: ${item.designation} (${item.from}–${item.to})`));
+  } catch { /* Older profiles have no previous-company entries. */ }
+  return details.join(" · ");
 }
