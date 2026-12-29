@@ -25,13 +25,33 @@ export const DEFAULT_INTERVIEW_PLAN: InterviewStage[] = [
   { name: "Functional interview", interviewer: "Technical Lead", mode: "Virtual" },
   { name: "Final interview", interviewer: "Hiring Manager", mode: "Virtual" },
 ];
+const EDIT_INTERVIEW_PLAN: InterviewStage[] = [
+  { name: "Assignment", interviewer: "Hiring Manager", mode: "Online assessment" },
+  { name: "Technical round", interviewer: "Technical Lead", mode: "Virtual" },
+  { name: "L2 round", interviewer: "Level 2 Manager", mode: "Virtual" },
+  { name: "HR round", interviewer: "HR", mode: "Virtual" },
+];
+
+export function InterviewPlanChoice({ initialPlan = DEFAULT_INTERVIEW_PLAN, people = [] }: { initialPlan?: InterviewStage[]; people?: string[] }) {
+  const [editing, setEditing] = useState(() => JSON.stringify(initialPlan) !== JSON.stringify(DEFAULT_INTERVIEW_PLAN));
+  return <section className="interview-plan-choice">
+    <div className="interview-plan-choice-actions" role="group" aria-label="Interview process option">
+      <button type="button" className={!editing ? "selected" : ""} aria-pressed={!editing} onClick={() => setEditing(false)}>Default process</button>
+      <button type="button" className={editing ? "selected" : ""} aria-pressed={editing} onClick={() => setEditing(true)}>Edit process</button>
+    </div>
+    <input type="hidden" name="interviewPlanOption" value={editing ? "edit" : "default"} />
+    {editing ? <InterviewPlanEditor initialPlan={JSON.stringify(initialPlan) === JSON.stringify(DEFAULT_INTERVIEW_PLAN) ? EDIT_INTERVIEW_PLAN : initialPlan} people={people} onUseDefault={() => setEditing(false)} /> : <InterviewProcess stages={DEFAULT_INTERVIEW_PLAN} />}
+  </section>;
+}
 
 export function InterviewPlanEditor({
   initialPlan,
   people = [],
+  onUseDefault,
 }: {
   initialPlan: InterviewStage[];
   people?: string[];
+  onUseDefault?: () => void;
 }) {
   const [stages, setStages] = useState(() =>
     initialPlan.map((stage) => ({ ...stage, mode: stage.mode ?? "Virtual" })),
@@ -55,7 +75,7 @@ export function InterviewPlanEditor({
             {" "}Set the interviewer or role responsible for each one.
           </p>
         </div>
-        <button
+        <div className="interview-process-editor-actions">{onUseDefault && <button className="interview-use-default" type="button" onClick={onUseDefault}>Use default process</button>}<button
           className="secondary"
           type="button"
           onClick={() =>
@@ -66,12 +86,18 @@ export function InterviewPlanEditor({
           }
         >
           + Add round
-        </button>
+        </button></div>
       </div>
       <div className="interview-stage-editor-list">
         {stages.map((stage, index) => (
           <div className="interview-stage-editor" key={index}>
-            <span className="interview-round-number">Round {index + 1}</span>
+            <div className="interview-stage-editor-top"><span className="interview-round-number">Round {index + 1}</span><button
+              className="interview-remove-round"
+              type="button"
+              aria-label={`Remove round ${index + 1}`}
+              disabled={stages.length === 1}
+              onClick={() => setStages((items) => items.filter((_, itemIndex) => itemIndex !== index))}
+            >Remove</button></div>
             <label className="field">
               Stage name *
               <input
@@ -109,15 +135,6 @@ export function InterviewPlanEditor({
                 }}
               />
             </label>
-            <button
-              className="interview-remove-round"
-              type="button"
-              aria-label={`Remove round ${index + 1}`}
-              disabled={stages.length === 1}
-              onClick={() => setStages((items) => items.filter((_, itemIndex) => itemIndex !== index))}
-            >
-              Remove
-            </button>
           </div>
         ))}
       </div>

@@ -4,7 +4,7 @@ import { useRef, useState, type ChangeEvent, type PointerEvent } from "react";
 import type { SignatureMethod } from "./offerLetter";
 
 // Capture a signature by drawing or uploading an image.
-export default function SignaturePad({ onChange }: { onChange: (image: string | null, method: SignatureMethod) => void; signerName?: string }) {
+export default function SignaturePad({ onChange, uploadOnly = false }: { onChange: (image: string | null, method: SignatureMethod) => void; signerName?: string; uploadOnly?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const [mode, setMode] = useState<"drawn" | "uploaded">("uploaded");
@@ -94,11 +94,11 @@ export default function SignaturePad({ onChange }: { onChange: (image: string | 
   }
 
   return <div className="signature-pad">
-    <div className="signature-pad-tabs" role="tablist" aria-label="Signature method"><button type="button" role="tab" aria-selected={mode === "uploaded"} className={mode === "uploaded" ? "active" : ""} onClick={() => { if (mode !== "uploaded") { clear(); setMode("uploaded"); } }}>Upload</button><button type="button" role="tab" aria-selected={mode === "drawn"} className={mode === "drawn" ? "active" : ""} onClick={() => { if (mode !== "drawn") { clear(); setMode("drawn"); } }}>Draw</button></div>
+    {!uploadOnly && <div className="signature-pad-tabs" role="tablist" aria-label="Signature method"><button type="button" role="tab" aria-selected={mode === "uploaded"} className={mode === "uploaded" ? "active" : ""} onClick={() => { if (mode !== "uploaded") { clear(); setMode("uploaded"); } }}>Upload</button><button type="button" role="tab" aria-selected={mode === "drawn"} className={mode === "drawn" ? "active" : ""} onClick={() => { if (mode !== "drawn") { clear(); setMode("drawn"); } }}>Draw</button></div>}
     {mode === "uploaded" && <label className="signature-pad-upload"><span>Upload digital signature</span><small>PNG or JPG, under 1 MB</small><input type="file" accept="image/png,image/jpeg" onChange={upload} /></label>}
     <canvas ref={canvas} width={560} height={150} hidden={mode === "uploaded" && !fileName} className={`signature-pad-canvas${mode === "uploaded" ? " typed" : ""}`} aria-label={mode === "drawn" ? "Draw your signature" : "Signature preview"} onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} />
     <div className="signature-pad-actions">
-      <small>{error ? <span className="candidate-edit-error" role="alert">{error}</span> : mode === "drawn" ? "Draw inside the box using a mouse or touch." : fileName ? `Uploaded: ${fileName}` : "Use a clear photo or scan of the signature on a plain background."}</small>
+      {(error || mode === "drawn" || fileName) && <small>{error ? <span className="candidate-edit-error" role="alert">{error}</span> : mode === "drawn" ? "Draw inside the box using a mouse or touch." : `Uploaded: ${fileName}`}</small>}
       {(fileName || hasInk) && <button type="button" className="text-button" onClick={clear}>{mode === "drawn" ? "Clear drawing" : "Remove"}</button>}
     </div>
   </div>;

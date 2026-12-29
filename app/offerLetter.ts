@@ -1,11 +1,12 @@
 import type { CandidateFile } from "./CandidateWorkspace";
 import { TEKREANT_LOGO_DATA_URL } from "./offerLetterLogo";
+import { defaultOfferCompensation, formatOfferAmount, offerCompensationRows, type OfferCompensation } from "./offerCompensation";
 
 export type SignatureMethod = "drawn" | "typed" | "uploaded";
-export type SignatureStamp = { name: string; title?: string; image: string; method: SignatureMethod; signedAt: string; digest: string };
+export type SignatureStamp = { name: string; title?: string; image: string; method: SignatureMethod; signedAt: string; digest: string; source?: "manual" | "template" | "default"; appliedBy?: string };
 export type OfferLetterData = {
   reference: string; date: string; companyName: string; candidateName: string; candidateEmail: string; candidateAddress: string;
-  jobTitle: string; currency: string; base: number; allowance: number; bonus: number; startDate: string; signatoryName: string; signatoryTitle: string;
+  jobTitle: string; currency: string; base: number; allowance: number; bonus: number; salaryBreakup?: OfferCompensation; startDate: string; signatoryName: string; signatoryTitle: string;
   hrSignature?: SignatureStamp; candidateSignature?: SignatureStamp;
 };
 
@@ -26,8 +27,7 @@ export const OFFER_LETTER_TEMPLATE = `
 <h2>1. Position and joining</h2>
 <table class="details"><tr><th>Designation</th><td>{{job_title}}</td></tr><tr><th>Proposed date of joining</th><td>{{start_date}}</td></tr><tr><th>Employment type</th><td>Full-time</td></tr></table>
 <h2>2. Annual compensation</h2>
-<table class="comp"><thead><tr><th>Component</th><th class="amt">Amount per annum</th></tr></thead><tbody><tr><td>Base salary</td><td class="amt">{{currency}} {{base}}</td></tr><tr><td>Allowances</td><td class="amt">{{currency}} {{allowance}}</td></tr><tr><td>Bonus</td><td class="amt">{{currency}} {{bonus}}</td></tr></tbody><tfoot><tr><td>Total annual compensation</td><td class="amt">{{currency}} {{total}}</td></tr></tfoot></table>
-<p class="note">Statutory deductions and taxes apply as per prevailing law.</p>
+{{compensation_table}}
 <h2>3. Terms of this offer</h2>
 <ul><li>This offer is subject to satisfactory verification of the documents and details you have submitted.</li><li>Your employment will be governed by the terms of your employment agreement and company policies, which will be shared with you.</li><li>Please confirm your acceptance by signing this letter within 14 days of receiving it.</li></ul>
 <p>We look forward to welcoming you to {{company_name}} and to a successful journey together.</p>
@@ -36,11 +36,13 @@ export const OFFER_LETTER_TEMPLATE = `
 `;
 
 const esc = (value: string) => value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
-const money = (value: number) => value.toLocaleString("en-IN");
+const money = (value: number) => value.toLocaleString("en-IN", { maximumFractionDigits: 5 });
 
 function stampHtml(stamp?: SignatureStamp, empty = "Awaiting signature") {
   if (!stamp) return `<div class="stamp empty">${empty}</div>`;
-  return `<div class="stamp"><img src="${esc(stamp.image)}" alt="Signature of ${esc(stamp.name)}"><small>Signed on ${esc(new Date(stamp.signedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))}</small></div>`;
+  const date = esc(new Date(stamp.signedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }));
+  const caption = stamp.source === "default" || stamp.source === "template" ? `Signature applied on ${date}${stamp.appliedBy ? ` by ${esc(stamp.appliedBy)}` : ""}` : `Signed on ${date}`;
+  return `<div class="stamp"><img src="${esc(stamp.image)}" alt="Signature of ${esc(stamp.name)}"><small>${caption}</small></div>`;
 }
 
 const LETTER_CSS = `
@@ -75,11 +77,14 @@ ul{margin:8px 0;padding-left:20px}li{margin:4px 0}
 
 export function renderOfferLetter(data: OfferLetterData): string {
   const company = { ...OFFER_LETTER_COMPANY, name: data.companyName || OFFER_LETTER_COMPANY.name };
+  const salary = data.salaryBreakup ?? defaultOfferCompensation(data.base + data.allowance + data.bonus);
+  const salaryRows = offerCompensationRows(salary);
+  const compensationTable = data.salaryBreakup ? `<table class="comp"><thead><tr><th>Component</th><th class="amt">Per month</th><th class="amt">Per annum</th></tr></thead><tbody>${salaryRows.map(([name, monthly, annual]) => `<tr><td>${esc(name)}</td><td class="amt">${esc(data.currency)} ${formatOfferAmount(name, monthly, "monthly")}</td><td class="amt">${esc(data.currency)} ${formatOfferAmount(name, annual, "annual")}</td></tr>`).join("")}</tbody></table>` : `<table class="comp"><thead><tr><th>Component</th><th class="amt">Amount per annum</th></tr></thead><tbody><tr><td>Base salary</td><td class="amt">${esc(data.currency)} ${money(data.base)}</td></tr><tr><td>Allowances</td><td class="amt">${esc(data.currency)} ${money(data.allowance)}</td></tr><tr><td>Bonus</td><td class="amt">${esc(data.currency)} ${money(data.bonus)}</td></tr></tbody><tfoot><tr><td>Total annual compensation</td><td class="amt">${esc(data.currency)} ${money(data.base + data.allowance + data.bonus)}</td></tr></tfoot></table>`;
   const values: Record<string, string> = {
     reference: esc(data.reference), date: esc(data.date), candidate_name: esc(data.candidateName), candidate_email: esc(data.candidateEmail),
     candidate_address: esc(data.candidateAddress).replace(/\n/g, "<br>"), job_title: esc(data.jobTitle), company_name: esc(company.name),
     start_date: esc(/^\d{4}-\d{2}-\d{2}$/.test(data.startDate) ? new Date(`${data.startDate}T12:00:00`).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" }) : data.startDate), currency: esc(data.currency), base: money(data.base), allowance: money(data.allowance), bonus: money(data.bonus),
-    total: money(data.base + data.allowance + data.bonus), signatory_name: esc(data.signatoryName), signatory_title: esc(data.signatoryTitle),
+    total: money(data.base + data.allowance + data.bonus), compensation_table: compensationTable, signatory_name: esc(data.signatoryName), signatory_title: esc(data.signatoryTitle),
     hr_signature: stampHtml(data.hrSignature), candidate_signature: stampHtml(data.candidateSignature, "Candidate signature pending"),
   };
   const body = OFFER_LETTER_TEMPLATE.replace(/\{\{(\w+)\}\}/g, (_, key: string) => values[key] ?? "");
@@ -89,7 +94,7 @@ export function renderOfferLetter(data: OfferLetterData): string {
 <header class="letterhead"><img src="${TEKREANT_LOGO_DATA_URL}" alt="${esc(company.name)}"><div class="company"><strong>${esc(company.name)} · ${esc(company.department)}</strong>${address}${address && contact ? "<br>" : ""}${contact}</div></header>
 <div class="meta"><div>Ref: <strong>${values.reference}</strong></div><div>Date: <strong>${values.date}</strong></div></div>
 <main class="content"><div class="addressee"><strong>${values.candidate_name}</strong><br>${values.candidate_address ? values.candidate_address + "<br>" : ""}${values.candidate_email}</div><h1>Offer of Employment</h1>${body}</main>
-<footer class="footer"><div><strong>${esc(company.name)}</strong> · ${esc(company.department)}<br>${contact || "Confidential — for the named recipient only"}</div><div style="text-align:right">Ref ${values.reference}<br>This letter is generated and digitally signed through the ${esc(company.name)} recruitment system.</div></footer></div></body></html>`;
+<footer class="footer"><div><strong>${esc(company.name)}</strong> · ${esc(company.department)}<br>${contact || "Confidential — for the named recipient only"}</div><div style="text-align:right">Ref ${values.reference}<br>This letter is generated through the ${esc(company.name)} recruitment system. Signature details appear above.</div></footer></div></body></html>`;
 }
 
 export function offerLetterFile(data: OfferLetterData, suffix = ""): CandidateFile {

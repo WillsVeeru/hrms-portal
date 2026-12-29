@@ -26,6 +26,7 @@
 .profile-details-form .field{display:flex;flex-direction:column;gap:6px;font-size:13px}
 .profile-details-form .profile-wide{grid-column:1/-1}
 .profile-same{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:12px;color:#665a78;font-weight:500}
+.profile-details-form .profile-same input[type=checkbox]{width:16px;height:16px;flex:0 0 16px;margin:0;min-height:0}
 .profile-details-actions{display:flex;gap:12px;margin-top:6px}
 @media(max-width:900px){.profile-details-facts,.profile-details-form{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-details-facts .profile-wide{grid-column:1/-1}}
 @media(max-width:600px){.profile-details-facts,.profile-details-form{grid-template-columns:1fr}}
@@ -50,7 +51,7 @@
 .emp-table textarea{width:100%;padding:8px 10px;border:1px solid #e2dbea;border-radius:8px;font-size:13px;resize:vertical}
 .emp-table th:first-child{white-space:nowrap}
 .profile-group+.profile-group{margin-top:8px}.profile-group .emp-subhead{margin-top:18px}
-.profile-details-form .field input,.profile-details-form .field textarea{width:100%}
+.profile-details-form .field input:not([type=checkbox]),.profile-details-form .field textarea{width:100%}
 .profile-none{margin:12px 0 0;font-size:13px}
 .profile-people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
 .profile-person{padding:16px;border:1px solid #ece6f5;border-radius:12px;background:#fcfaff;display:flex;flex-direction:column;gap:6px}

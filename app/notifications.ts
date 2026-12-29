@@ -69,6 +69,10 @@ export function notifyForChange(prev: CandidateApplication, changes: Partial<Can
       }
     }
   }
+  if (changes.finalTerms && changes.finalTerms.submittedAt !== prev.finalTerms?.submittedAt) {
+    const terms = changes.finalTerms;
+    toTeam("Final terms", `Final terms ready for approval: ${prev.name} - ${role}`, `${terms.submittedBy} submitted the finalized CTC and joining date for ${prev.name}.\n\nCTC: ${terms.currency} ${terms.ctc.toLocaleString("en-IN")} annually\nDate of joining: ${terms.joiningDate}\n\nReview these details before final approval.`);
+  }
   if (changes.finalApproval && changes.finalApproval.at !== prev.finalApproval?.at) {
     candidateToldOutcome = true;
     const approved = changes.finalApproval.decision === "Approved";

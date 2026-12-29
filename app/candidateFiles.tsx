@@ -162,19 +162,90 @@ async function fileBlob(file: CandidateFile): Promise<Blob | undefined> {
   return file.fileId ? getBlob(file.fileId) : undefined;
 }
 
-// Saves every file one after another (browsers may ask to allow multiple downloads). Returns how many were saved.
-export async function downloadAll(files: CandidateFile[]): Promise<number> {
-  let saved = 0;
-  for (const file of files) {
+const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, index) => {
+  let value = index;
+  for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ (value & 1 ? 0xedb88320 : 0);
+  return value >>> 0;
+});
+
+function crc32(bytes: Uint8Array): number {
+  let crc = 0xffffffff;
+  for (const byte of bytes) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ byte) & 0xff];
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+// ZIP with stored entries. PDFs and images are already compressed, so storing avoids extra work.
+export async function downloadAllAsZip(entries: { name: string; file: CandidateFile }[], archiveName: string): Promise<void> {
+  if (!entries.length) return;
+  if (entries.length > 65535) throw new Error("Too many files for one ZIP archive.");
+  const encoder = new TextEncoder();
+  const parts: BlobPart[] = [];
+  const directory: Uint8Array<ArrayBuffer>[] = [];
+  const usedNames = new Set<string>();
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  let offset = 0;
+  let directorySize = 0;
+
+  for (const { name, file } of entries) {
     const blob = await fileBlob(file);
-    if (!blob) continue;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url; link.download = file.name;
-    document.body.appendChild(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    saved += 1;
-    await new Promise(resolve => setTimeout(resolve, 300));
+    if (!blob) throw new Error(`Could not read ${file.name}. Please download it individually.`);
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const cleanName = name.replaceAll("\\", "/").split("/").filter(part => part && part !== "." && part !== "..").join("/");
+    let uniqueName = cleanName || "document";
+    for (let copy = 2; usedNames.has(uniqueName); copy++) uniqueName = `${cleanName} (${copy})`;
+    usedNames.add(uniqueName);
+    const nameBytes = encoder.encode(uniqueName);
+    if (nameBytes.length > 65535 || bytes.length > 0xffffffff || offset + 30 + nameBytes.length + bytes.length > 0xffffffff) throw new Error("Documents are too large for one ZIP archive.");
+    const checksum = crc32(bytes);
+    const local = new Uint8Array(30 + nameBytes.length);
+    const localView = new DataView(local.buffer);
+    localView.setUint32(0, 0x04034b50, true);
+    localView.setUint16(4, 20, true);
+    localView.setUint16(6, 0x0800, true);
+    localView.setUint16(10, dosTime, true);
+    localView.setUint16(12, dosDate, true);
+    localView.setUint32(14, checksum, true);
+    localView.setUint32(18, bytes.length, true);
+    localView.setUint32(22, bytes.length, true);
+    localView.setUint16(26, nameBytes.length, true);
+    local.set(nameBytes, 30);
+    parts.push(local, bytes);
+
+    const central = new Uint8Array(46 + nameBytes.length);
+    const centralView = new DataView(central.buffer);
+    centralView.setUint32(0, 0x02014b50, true);
+    centralView.setUint16(4, 20, true);
+    centralView.setUint16(6, 20, true);
+    centralView.setUint16(8, 0x0800, true);
+    centralView.setUint16(12, dosTime, true);
+    centralView.setUint16(14, dosDate, true);
+    centralView.setUint32(16, checksum, true);
+    centralView.setUint32(20, bytes.length, true);
+    centralView.setUint32(24, bytes.length, true);
+    centralView.setUint16(28, nameBytes.length, true);
+    centralView.setUint32(42, offset, true);
+    central.set(nameBytes, 46);
+    directory.push(central);
+    directorySize += central.length;
+    offset += local.length + bytes.length;
   }
-  return saved;
+
+  if (offset + directorySize > 0xffffffff) throw new Error("Documents are too large for one ZIP archive.");
+  const end = new Uint8Array(22);
+  const endView = new DataView(end.buffer);
+  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint16(8, entries.length, true);
+  endView.setUint16(10, entries.length, true);
+  endView.setUint32(12, directorySize, true);
+  endView.setUint32(16, offset, true);
+  const url = URL.createObjectURL(new Blob([...parts, ...directory, end], { type: "application/zip" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = archiveName.endsWith(".zip") ? archiveName : `${archiveName}.zip`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }

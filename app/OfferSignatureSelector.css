@@ -1,0 +1,15 @@
+.offer-signature-selector{display:grid;gap:14px;margin:14px 0 20px}
+.offer-signature-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.offer-signature-choices button{min-height:66px;padding:11px 12px;border:1px solid #e5dced;border-radius:10px;background:#fff;color:#392950;text-align:left;font-size:12px;font-weight:700}
+.offer-signature-choices button small{display:block;margin-top:5px;color:#82738f;font-size:11px;font-weight:500}
+.offer-signature-choices button.selected{border-color:var(--violet);background:#f8f3ff;box-shadow:0 0 0 2px #7501ec16}
+.offer-signature-choices button:focus-visible,.offer-signature-manage button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.offer-saved-signature{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid #ded2ef;border-radius:10px;background:#fcfaff}
+.offer-saved-signature img{width:180px;max-width:45%;height:64px;object-fit:contain;border:1px solid #e9e1f2;border-radius:7px;background:#fff}
+.offer-saved-signature strong,.offer-saved-signature span{display:block}.offer-saved-signature strong{color:var(--indigo);font-size:13px}.offer-saved-signature span{margin-top:4px;color:#756782;font-size:11px}
+.offer-signature-manage{display:flex;flex-wrap:wrap;gap:8px 16px}.offer-signature-manage button{padding:3px 0;color:var(--violet);font-size:12px;font-weight:650}.offer-signature-manage button.danger{color:#b83251}
+.offer-signature-config{display:grid;gap:13px;padding:16px;border:1px solid #e5dced;border-radius:12px;background:#faf7ff}
+.offer-signature-config h5{margin:0;color:var(--indigo);font-size:14px}.offer-signature-config p{margin:0;color:#756782;font-size:12px;line-height:1.5}
+.offer-signature-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.offer-signature-fields label{display:grid;gap:6px;color:#665a78;font-size:12px;font-weight:600}.offer-signature-fields input{width:100%;min-height:40px;padding:9px 11px;border:1px solid #e5dced;border-radius:8px;background:#fff;color:#2a1f40}
+.offer-signature-config-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:650px){.offer-signature-choices,.offer-signature-fields{grid-template-columns:1fr}}

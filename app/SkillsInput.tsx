@@ -9,6 +9,8 @@ export default function SkillsInput({ name = "skills", initialSkills = [], label
   label?: string;
   required?: boolean;
 }) {
+  const careerRequired = name === "careerSkills";
+  const displayLabel = careerRequired ? "Relevant skills" : label;
   const [skills, setSkills] = useState(initialSkills);
   const [draft, setDraft] = useState("");
   const [message, setMessage] = useState("");
@@ -28,9 +30,9 @@ export default function SkillsInput({ name = "skills", initialSkills = [], label
   }
 
   return <div className="field skills-input">
-    <span>{label}{required && <b className="required-mark" aria-hidden="true"> *</b>}</span>
+    <span>{displayLabel}{(required || careerRequired) && <b className="required-mark" aria-hidden="true"> *</b>}</span>
     <div className="skills-input-row">
-      <input aria-label="Add a required skill" required={required && skills.length === 0} value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={onKeyDown} placeholder="Type one skill, e.g. React" autoComplete="off" />
+      <input aria-label="Add a required skill" required={(required || careerRequired) && skills.length === 0} value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={onKeyDown} placeholder="Type one skill, e.g. React" autoComplete="off" />
       <button className="secondary" type="button" onClick={add} disabled={!draft.trim()}>Add skill</button>
     </div>
     {skills.length > 0 ? <ul className="skills-chip-list" aria-label="Added skills">{skills.map(skill => <li key={skill}><input type="hidden" name={name} value={skill} />{skill}<button type="button" aria-label={`Remove ${skill}`} onClick={() => setSkills(items => items.filter(item => item !== skill))}>×</button></li>)}</ul> : <small className="form-hint">No skills added yet. Press Enter or Add skill after each one.</small>}

@@ -71,6 +71,16 @@ export type EducationDetails = { rows: EducationRow[]; certifications: Certifica
 export const EDUCATION_LEVELS = ["Post Graduation", "Graduation", "Intermediate", "SSC / 10th"];
 export const EDUCATION_REQUIRED_LEVELS = ["SSC / 10th"];
 
+export function educationScoreError(score: string): string | null {
+  const value = score.trim();
+  if (!value) return null;
+  const match = /^(\d+(?:\.\d+)?)\s*(%|CGPA)?$/i.exec(value);
+  if (!match) return "Enter a percentage (up to 100%) or CGPA (up to 10).";
+  const amount = Number(match[1]);
+  const maximum = match[2]?.toUpperCase() === "CGPA" ? 10 : 100;
+  return amount <= maximum ? null : maximum === 10 ? "CGPA cannot exceed 10." : "Percentage cannot exceed 100%.";
+}
+
 export function educationFromForm(data: FormData): { education?: EducationDetails; error?: string } {
   const get = (key: string) => String(data.get(key) ?? "").trim();
   const rows: EducationRow[] = [];
@@ -79,6 +89,8 @@ export function educationFromForm(data: FormData): { education?: EducationDetail
     const filled = [row.institution, row.specialization, row.year, row.score].filter(Boolean).length;
     if (!filled) { if (EDUCATION_REQUIRED_LEVELS.includes(level)) return { error: `${level} is mandatory. Enter the institution, specialization, year of passing and percentage/CGPA.` }; continue; }
     if (filled < 4) return { error: `Complete every field for ${level}, or leave the whole row empty.` };
+    const scoreError = educationScoreError(row.score);
+    if (scoreError) return { error: `${level}: ${scoreError}` };
     const year = Number(row.year);
     if (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear() + 1) return { error: `${level}: enter a valid year of passing.` };
     rows.push(row);
@@ -121,11 +133,12 @@ export function employmentFromForm(data: FormData): { profile: Record<string, st
   const months = (Number(currentTo.slice(0, 4)) - Number(currentFrom.slice(0, 4))) * 12 + Number(currentTo.slice(5)) - Number(currentFrom.slice(5)) + 1;
   profile["Experience (years)"] = (months / 12).toFixed(1);
   const companies = data.getAll("previous:company").map(String);
+  const ids = data.getAll("previous:id").map(String);
   const designations = data.getAll("previous:designation").map(String);
   const from = data.getAll("previous:from").map(String);
   const to = data.getAll("previous:to").map(String);
   const ctc = data.getAll("previous:ctc").map(String);
-  const previous = companies.map((company, index) => ({ company: company.trim(), designation: (designations[index] ?? "").trim(), from: (from[index] ?? "").trim(), to: (to[index] ?? "").trim(), ctc: (ctc[index] ?? "").trim(), skills: data.getAll(`previous:skills:${index}`).map(item => String(item).trim()).filter(Boolean).join(", ") }));
+  const previous = companies.map((company, index) => ({ id: ids[index] ?? `legacy-${index}`, company: company.trim(), designation: (designations[index] ?? "").trim(), from: (from[index] ?? "").trim(), to: (to[index] ?? "").trim(), ctc: (ctc[index] ?? "").trim(), skills: data.getAll(`previous:skills:${index}`).map(item => String(item).trim()).filter(Boolean).join(", ") }));
   for (const [index, company] of previous.entries()) {
     if (!company.company || !company.designation || !company.from || !company.to || !company.ctc) return { profile, error: `Previous company ${index + 1}: complete all required fields.` };
     if (company.from > company.to) return { profile, error: `Previous company ${index + 1}: the end date must follow the start date.` };

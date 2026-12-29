@@ -30,4 +30,43 @@
 .title-openings-row{grid-template-columns:minmax(0,1fr) 190px;align-items:start}
 .title-openings-row .replacement-openings{max-width:none;margin-bottom:18px}
 .hiring-reason-section>.request-section-title{margin-top:20px}
+.request-detail-fields{display:grid;gap:18px;margin:2px 0 21px;padding:20px;border:1px solid #e8e0f2;border-radius:13px;background:#fcfaff}
+.request-detail-fields .field{margin-bottom:0;color:#35214e;font-size:13px;font-weight:600}
+.request-detail-fields .field>span{display:block;margin-bottom:8px}
+.request-detail-fields .field input,.request-detail-fields .field select{min-height:44px;background:#fff;border-color:#e6dfed}
+.request-detail-fields .field-select .custom-select-trigger{min-height:44px;background:#fff;border-color:#e6dfed;font-size:14px}
+.interview-plan-choice{margin:24px 0}
+.interview-plan-choice-actions{display:inline-flex;gap:4px;padding:4px;border:1px solid #e8e0f2;border-radius:10px;background:#f8f4ff}
+.interview-plan-choice-actions button{padding:8px 15px;border-radius:7px;color:#756782;font-size:12px;font-weight:650}
+.interview-plan-choice-actions button.selected{background:var(--violet);color:#fff;box-shadow:0 2px 5px #7501ec25}
+.interview-plan-choice-actions button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.interview-plan-choice .interview-process{margin:16px 0 0;border:1px solid #eee9f4;box-shadow:none}
+.interview-plan-choice .interview-process-editor{margin:16px 0 0}
+.interview-process-editor-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.interview-process-editor-actions .interview-use-default{padding:9px 10px;border-radius:7px;color:var(--violet);font-size:12px;font-weight:650}
+.interview-process-editor-actions .interview-use-default:hover{background:#f2eafa}
+.interview-process-editor-actions .interview-use-default:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.assigned-recruiter{display:grid;gap:6px;margin-top:18px;padding:13px 14px;border:1px solid #e8e0f2;border-radius:10px;background:#f8f4ff}
+.assigned-recruiter span{color:#81748f;font-size:11px}
+.assigned-recruiter strong{color:var(--indigo);font-size:13px}
+.status-change-history{margin:24px 0;padding:20px;border:1px solid #e8e0f2;border-radius:13px;background:#fcfaff}
+.status-change-history h3{margin:0 0 15px;color:var(--indigo)}
+.status-change-history ol{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.status-change-history li{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:4px;padding:12px 14px;border:1px solid #eee9f4;border-radius:9px;background:#fff}
+.status-change-history strong{color:var(--violet);font-size:12px}
+.status-change-history time{justify-self:end;color:#81748f;font-size:12px}
+.status-change-history span,.status-change-history p{grid-column:1/-1;color:#756782;font-size:12px;line-height:1.5}
+.status-change-history p{color:#35214e}
+.interview-plan-choice .interview-stage-editor{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;column-gap:12px;row-gap:10px;padding:16px;background:#fff}
+.interview-stage-editor-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;min-height:20px}
+.interview-stage-editor-top .interview-remove-round{align-self:auto;padding:0;color:#8f8298}
+.interview-stage-editor-top .interview-remove-round:hover:not(:disabled){color:var(--violet)}
+.interview-plan-choice .interview-stage-editor .field{min-width:0}
+.interview-plan-choice .interview-stage-editor .field input,.interview-plan-choice .interview-stage-editor .custom-select-trigger{min-height:42px}
+@media(max-width:650px){.interview-plan-choice .interview-stage-editor{grid-template-columns:1fr 1fr}.interview-plan-choice .interview-stage-editor .field{grid-column:auto}.interview-plan-choice .interview-stage-editor .field:nth-child(4){grid-column:1/-1}}
+@media(max-width:470px){.interview-plan-choice .interview-stage-editor{grid-template-columns:1fr}.interview-plan-choice .interview-stage-editor .field{grid-column:1/-1}}
+.request-detail-fields .field input:focus,.request-detail-fields .field select:focus{border-color:var(--violet);outline:2px solid #7501ec30;outline-offset:1px}
+.request-range-title{display:block;margin-bottom:11px;color:#291b48;font-size:13px;font-weight:650}
+.request-detail-fields .request-range .field>span{color:#756782;font-size:12px;font-weight:500}
+@media(max-width:650px){.request-detail-fields{padding:16px;gap:15px}.request-detail-fields .form-grid{grid-template-columns:1fr 1fr;gap:10px}}
 @media (max-width:560px){.title-openings-row{grid-template-columns:1fr}}

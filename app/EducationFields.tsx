@@ -1,9 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { EDUCATION_LEVELS, EDUCATION_REQUIRED_LEVELS, type EducationDetails } from "./recruitmentConfig";
+import { EDUCATION_LEVELS, EDUCATION_REQUIRED_LEVELS, educationScoreError, type EducationDetails } from "./recruitmentConfig";
 
 const mark = <b className="required-mark" aria-hidden="true">*</b>;
+
+function limitScore(input: HTMLInputElement) {
+  const match = /^(\d+(?:\.\d+)?)\s*(%|CGPA)?$/i.exec(input.value.trim());
+  if (match) {
+    const maximum = match[2]?.toUpperCase() === "CGPA" ? 10 : 100;
+    if (Number(match[1]) > maximum) input.value = `${maximum}${match[2] ? ` ${match[2]}` : ""}`;
+  }
+  input.setCustomValidity(educationScoreError(input.value) ?? "");
+}
 
 // Candidate-facing entry form for educational details and optional certifications.
 export function EducationFields({ defaultValue }: { defaultValue?: EducationDetails }) {
@@ -18,7 +27,7 @@ export function EducationFields({ defaultValue }: { defaultValue?: EducationDeta
         <label><span>Institution / University</span><input name={`edu:${level}:institution`} required={required} defaultValue={saved?.institution} placeholder="e.g. Osmania University" /></label>
         <label><span>Specialization</span><input name={`edu:${level}:specialization`} required={required} defaultValue={saved?.specialization} placeholder="e.g. Computer Science" /></label>
         <label><span>Year of passing</span><input name={`edu:${level}:year`} type="number" min="1950" max={new Date().getFullYear() + 1} required={required} defaultValue={saved?.year} placeholder="YYYY" /></label>
-        <label><span>Percentage / CGPA</span><input name={`edu:${level}:score`} required={required} defaultValue={saved?.score} placeholder="e.g. 8.2 CGPA or 78%" /></label>
+        <label><span>Percentage / CGPA</span><input name={`edu:${level}:score`} required={required} defaultValue={saved?.score} placeholder="e.g. 8.2 CGPA or 78%" title="Maximum 100% or 10 CGPA" inputMode="decimal" onInput={event => limitScore(event.currentTarget)} /></label>
       </div>; })}
     </div>
     <h4 className="edu-subtitle">Professional certifications <small>(if any)</small></h4>
