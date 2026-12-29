@@ -766,6 +766,7 @@ nav>button.nav-active .nav-dot{background:#c9b1ff}
 .doc-card.signed{border-color:#bfe6d0;background:#fbfffd}.doc-card.missing{border-color:#f0cdd5;background:#fffafb}
 .doc-card header{display:flex;align-items:center;gap:10px}.doc-card h5{flex:1;margin:0;font-size:13px;font-weight:650;color:#291b4b;line-height:1.35}
 .doc-card-icon{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:8px;background:#f1ebfb;color:#6d3bc4;font-size:14px;font-weight:700}
+.doc-card-icon svg{width:17px;height:17px;stroke-width:1.8}
 .doc-card.signed .doc-card-icon{background:#dff5e8;color:#1b7a4b}.doc-card.missing .doc-card-icon{background:#fde4e9;color:#c0334f}
 .doc-chip{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#efe9fa;color:#5b21b6;white-space:nowrap}.doc-chip.signed{background:#dff5e8;color:#1b7a4b}.doc-chip.missing{background:#fde4e9;color:#c0334f}
 .doc-card-detail{padding:9px 12px;border-radius:9px;background:#f8f5fc}.doc-card-detail small{display:block;font-size:11px;color:#8a7d97;margin-bottom:2px}.doc-card-detail strong{font-size:13px;color:#2a1d46;overflow-wrap:anywhere;letter-spacing:.2px}
