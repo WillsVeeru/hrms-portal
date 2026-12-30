@@ -37,6 +37,7 @@ export const OFFER_LETTER_TEMPLATE = `
 
 const esc = (value: string) => value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 const money = (value: number) => value.toLocaleString("en-IN", { maximumFractionDigits: 5 });
+export const offerCurrencyLabel = (currency: string) => currency.toUpperCase() === "INR" ? "₹" : currency;
 
 function stampHtml(stamp?: SignatureStamp, empty = "Awaiting signature") {
   if (!stamp) return `<div class="stamp empty">${empty}</div>`;
@@ -77,13 +78,14 @@ ul{margin:8px 0;padding-left:20px}li{margin:4px 0}
 
 export function renderOfferLetter(data: OfferLetterData): string {
   const company = { ...OFFER_LETTER_COMPANY, name: data.companyName || OFFER_LETTER_COMPANY.name };
+  const currency = esc(offerCurrencyLabel(data.currency));
   const salary = data.salaryBreakup ?? defaultOfferCompensation(data.base + data.allowance + data.bonus);
   const salaryRows = offerCompensationRows(salary);
-  const compensationTable = data.salaryBreakup ? `<table class="comp"><thead><tr><th>Component</th><th class="amt">Per month</th><th class="amt">Per annum</th></tr></thead><tbody>${salaryRows.map(([name, monthly, annual]) => `<tr><td>${esc(name)}</td><td class="amt">${esc(data.currency)} ${formatOfferAmount(name, monthly, "monthly")}</td><td class="amt">${esc(data.currency)} ${formatOfferAmount(name, annual, "annual")}</td></tr>`).join("")}</tbody></table>` : `<table class="comp"><thead><tr><th>Component</th><th class="amt">Amount per annum</th></tr></thead><tbody><tr><td>Base salary</td><td class="amt">${esc(data.currency)} ${money(data.base)}</td></tr><tr><td>Allowances</td><td class="amt">${esc(data.currency)} ${money(data.allowance)}</td></tr><tr><td>Bonus</td><td class="amt">${esc(data.currency)} ${money(data.bonus)}</td></tr></tbody><tfoot><tr><td>Total annual compensation</td><td class="amt">${esc(data.currency)} ${money(data.base + data.allowance + data.bonus)}</td></tr></tfoot></table>`;
+  const compensationTable = data.salaryBreakup ? `<table class="comp"><thead><tr><th>Component</th><th class="amt">Per month</th><th class="amt">Per annum</th></tr></thead><tbody>${salaryRows.map(([name, monthly, annual]) => `<tr><td>${esc(name)}</td><td class="amt">${currency} ${formatOfferAmount(name, monthly, "monthly")}</td><td class="amt">${currency} ${formatOfferAmount(name, annual, "annual")}</td></tr>`).join("")}</tbody></table>` : `<table class="comp"><thead><tr><th>Component</th><th class="amt">Amount per annum</th></tr></thead><tbody><tr><td>Base salary</td><td class="amt">${currency} ${money(data.base)}</td></tr><tr><td>Allowances</td><td class="amt">${currency} ${money(data.allowance)}</td></tr><tr><td>Bonus</td><td class="amt">${currency} ${money(data.bonus)}</td></tr></tbody><tfoot><tr><td>Total annual compensation</td><td class="amt">${currency} ${money(data.base + data.allowance + data.bonus)}</td></tr></tfoot></table>`;
   const values: Record<string, string> = {
     reference: esc(data.reference), date: esc(data.date), candidate_name: esc(data.candidateName), candidate_email: esc(data.candidateEmail),
     candidate_address: esc(data.candidateAddress).replace(/\n/g, "<br>"), job_title: esc(data.jobTitle), company_name: esc(company.name),
-    start_date: esc(/^\d{4}-\d{2}-\d{2}$/.test(data.startDate) ? new Date(`${data.startDate}T12:00:00`).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" }) : data.startDate), currency: esc(data.currency), base: money(data.base), allowance: money(data.allowance), bonus: money(data.bonus),
+    start_date: esc(/^\d{4}-\d{2}-\d{2}$/.test(data.startDate) ? new Date(`${data.startDate}T12:00:00`).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" }) : data.startDate), currency, base: money(data.base), allowance: money(data.allowance), bonus: money(data.bonus),
     total: money(data.base + data.allowance + data.bonus), compensation_table: compensationTable, signatory_name: esc(data.signatoryName), signatory_title: esc(data.signatoryTitle),
     hr_signature: stampHtml(data.hrSignature), candidate_signature: stampHtml(data.candidateSignature, "Candidate signature pending"),
   };

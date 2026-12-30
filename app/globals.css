@@ -151,6 +151,13 @@ nav>button.nav-active{color:var(--indigo);background:#f0effb}
 .recruitment-tab-count{display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:5px;background:#fff1d4;color:#986a00;font-size:12px}
 .detail-body>.candidate-workspace{padding:0;background:transparent;box-shadow:none}
 .candidate-list-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.candidate-heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-left:16px}
+.candidate-heading-actions>button{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;height:40px;min-height:40px;padding:0 14px;border-radius:10px;font-size:12px;font-weight:650;line-height:1;white-space:nowrap}
+.candidate-heading-actions>button svg{display:block;flex:none;width:16px;height:16px}
+.candidate-heading-actions>.export-button{border:1px solid #e4e2eb;background:#fff;color:#605b72;box-shadow:0 1px 2px #22222203}
+.candidate-heading-actions>.export-button:hover:not(:disabled){border-color:#cdb7ed;background:#f8f5fd;color:var(--violet)}
+.candidate-heading-actions>.export-button:disabled{cursor:not-allowed;opacity:.5}
+@media(max-width:760px){.candidate-list-heading{align-items:flex-start;flex-wrap:wrap;gap:14px}.candidate-heading-actions{width:100%;justify-content:flex-start;margin-left:0}}
 .candidate-list-heading h2,.candidate-detail-heading h2{font-size:20px;letter-spacing:-.3px}
 .candidate-list-heading p,.candidate-detail-heading p{margin-top:6px;color:#8f899d;font-size:12px;line-height:1.6}
 .candidate-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:17px}
@@ -767,7 +774,14 @@ nav>button.nav-active .nav-dot{background:#c9b1ff}
 .doc-card header{display:flex;align-items:center;gap:10px}.doc-card h5{flex:1;margin:0;font-size:13px;font-weight:650;color:#291b4b;line-height:1.35}
 .doc-card-icon{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:8px;background:#f1ebfb;color:#6d3bc4;font-size:14px;font-weight:700}
 .doc-card-icon svg{width:17px;height:17px;stroke-width:1.8}
-.doc-card.signed .doc-card-icon{background:#dff5e8;color:#1b7a4b}.doc-card.missing .doc-card-icon{background:#fde4e9;color:#c0334f}
+.doc-card-icon-identity{background:#efe8ff;color:#6834b5}
+.doc-card-icon-tax{background:#e9edff;color:#394aa8}
+.doc-card-icon-education{background:#e6f2ff;color:#2968ad}
+.doc-card-icon-employment{background:#f0eafa;color:#7441a0}
+.doc-card-icon-offer{background:#fff0df;color:#ad6825}
+.doc-card-icon-relieving{background:#fce9f2;color:#aa4373}
+.doc-card-icon-history{background:#e5f6f7;color:#287982}
+.doc-card-icon-bank{background:#e5f4eb;color:#29784a}
 .doc-chip{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#efe9fa;color:#5b21b6;white-space:nowrap}.doc-chip.signed{background:#dff5e8;color:#1b7a4b}.doc-chip.missing{background:#fde4e9;color:#c0334f}
 .doc-card-detail{padding:9px 12px;border-radius:9px;background:#f8f5fc}.doc-card-detail small{display:block;font-size:11px;color:#8a7d97;margin-bottom:2px}.doc-card-detail strong{font-size:13px;color:#2a1d46;overflow-wrap:anywhere;letter-spacing:.2px}
 .doc-card-file{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #eee8f4;border-radius:9px}

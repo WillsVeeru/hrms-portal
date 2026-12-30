@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import type { CandidateApplication, PostInterviewProcess } from "./CandidateWorkspace";
 import SignaturePad from "./SignaturePad";
 import OfferSignatureSelector, { type OfferSignatureSelection } from "./OfferSignatureSelector";
@@ -10,9 +10,34 @@ import CustomSelect from "./CustomSelect";
 import { EducationTable } from "./EducationFields";
 import { FileActions, downloadAllAsZip, fileSignatureContent, filesOf } from "./candidateFiles";
 import { DOCUMENT_NAMES, documentSpec, formatDetailInput } from "./recruitmentConfig";
-import { createSignature, offerLetterFile, renderOfferLetter, type OfferLetterData, type SignatureMethod, type SignatureStamp } from "./offerLetter";
+import { createSignature, offerCurrencyLabel, offerLetterFile, renderOfferLetter, type OfferLetterData, type SignatureMethod, type SignatureStamp } from "./offerLetter";
 
 type PendingSignature = { image: string; method: SignatureMethod };
+
+function DocumentTypeIcon({ name }: { name: string }) {
+  const kind = ({
+    "Aadhaar Card": "identity",
+    "PAN Card": "tax",
+    "Educational Documents": "education",
+    "Previous Employment Experience Details": "employment",
+    "Latest Company Offer Letter / Hike Letter": "offer",
+    "Relieving Letters": "relieving",
+    "EPF Service History": "history",
+    "Bank Statement": "bank",
+  } as Record<string, string>)[name] ?? "document";
+  const shapes: Record<string, ReactNode> = {
+    identity: <><rect x="2.5" y="4" width="19" height="16" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M5 16c.5-2 5.5-2 6 0M14 9h5M14 13h5"/></>,
+    tax: <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h6M7 16h10"/><circle cx="17" cy="12" r="1"/></>,
+    education: <><path d="m2 9 10-5 10 5-10 5L2 9ZM6 11v5c3 3 9 3 12 0v-5M22 9v7"/></>,
+    employment: <><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13c5 3 13 3 18 0M10 14h4"/></>,
+    offer: <><path d="M5 2h10l4 4v16H5V2ZM15 2v4h4M8 10h7M8 13h5"/><circle cx="15" cy="17" r="2"/></>,
+    relieving: <><path d="M4 3h11v18H4V3ZM8 12h.01M13 12h9m-4-4 4 4-4 4"/></>,
+    history: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2M7 4.5 5 3"/></>,
+    bank: <><path d="m2 9 10-6 10 6M3 9h18M5 10v9m4-9v9m6-9v9m4-9v9M2 21h20M3 19h18"/></>,
+    document: <><path d="M6 2h8l5 5v15H6V2ZM14 2v5h5M9 12h7M9 16h7"/></>,
+  };
+  return <span className={`doc-card-icon doc-card-icon-${kind}`} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">{shapes[kind]}</svg></span>;
+}
 
 function OfferSharedSummary({ process }: { process: PostInterviewProcess }) {
   const compensation = process.compensation;
@@ -20,7 +45,7 @@ function OfferSharedSummary({ process }: { process: PostInterviewProcess }) {
   const salary = process.offerLetter?.salaryBreakup;
   const totals = salary ? calculateOfferCompensation(salary) : null;
   const currency = process.offerLetter?.currency ?? compensation.currency;
-  const amount = (value: number) => `${currency} ${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+  const amount = (value: number) => `${offerCurrencyLabel(currency)} ${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
   const ctc = salary?.ctcAnnual ?? compensation.base + compensation.allowance + compensation.bonus;
   return <div className="offer-tiles"><div className="total"><small>Annual CTC</small><strong>{amount(ctc)}</strong></div>{totals && <><div><small>Gross per month</small><strong>{amount(totals.grossMonthly)}</strong></div><div><small>Take home per month</small><strong>{amount(totals.takeHomeMonthly)}</strong></div></>}<div><small>Joining date</small><strong>{process.offerLetter?.startDate ?? compensation.startDate}</strong></div></div>;
 }
@@ -51,7 +76,7 @@ function DocumentRow({ name, process, reviewer, profile, onSign }: { name: strin
   const status = !file ? "Missing" : stamp ? "Signed" : "Received";
   const sizeOf = (item: { size: number }) => item.size >= 1024 * 1024 ? `${(item.size / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(item.size / 1024))} KB`;
   return <article className={`doc-card ${status.toLowerCase()} ${name === "Educational Documents" && process.education ? "doc-card-wide" : ""}`}>
-    <header><span className="doc-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">{stamp ? <path d="m5 12 4 4L19 6"/> : file ? <><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></> : <><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></>}</svg></span><h5>{name}</h5><span className={`doc-chip ${status.toLowerCase()}`}>{status}</span></header>
+    <header><DocumentTypeIcon name={name}/><h5>{name}</h5><span className={`doc-chip ${status.toLowerCase()}`}>{status}</span></header>
     {name === "Educational Documents" && process.education ? <EducationTable education={process.education}/> : detail && <div className="doc-card-detail"><small>{spec?.detail?.label ?? "Details"}</small><strong>{spec?.detail ? formatDetailInput(spec.detail.kind, detail) : detail}</strong></div>}
     {files.length ? files.map((item, index) => <div className="doc-card-file" key={`${item.name}:${index}`}><span className={`doc-file-icon ${item.type === "application/pdf" ? "pdf" : "img"}`} aria-hidden="true">{item.type === "application/pdf" ? "PDF" : "IMG"}</span><div>{employmentLabels[index] && <small className="employment-file-label">{employmentLabels[index]}</small>}<strong title={item.name}>{item.name}</strong><small>{sizeOf(item)}{item.originalFileId ? " \u00b7 candidate signature on document" : ""}</small></div><FileActions file={item}/></div>) : <p className="doc-card-missing">Not submitted by the candidate.</p>}
     {stamp ? <div className="doc-card-signed"><img src={stamp.image} alt={`Signature of ${stamp.name}`}/><div><strong>Signed by {stamp.name}</strong><small>{new Date(stamp.signedAt).toLocaleString()} {"\u00b7"} digest {stamp.digest.slice(0, 12)}{"\u2026"}</small></div></div> : file && (signing ? <div className="doc-card-sign"><SignaturePad signerName={reviewer} onChange={(image, method) => setPending(image ? { image, method } : null)}/><div className="post-interview-actions"><button className="primary" type="button" disabled={!pending} onClick={sign}>Apply signature</button><button className="secondary" type="button" onClick={() => { setSigning(false); setPending(null); }}>Cancel</button></div></div> : null)}
@@ -226,7 +251,7 @@ export default function PostInterviewWorkflow({ candidate, jobTitle, reviewer, o
     </div></details>
     <details className="handoff-group" id="candidate-offer" open={["Verified", "Offer sent", "Signed submitted", "Signed correction requested"].includes(process.status)}><summary><span><strong>Compensation & offer</strong><small>{process.compensation ? "Offer prepared" : "Next after documents"}</small></span></summary><div className="handoff-group-body">
     {offerFormOpen && <div className="post-interview-review"><h4>{editingOffer ? "Edit offer letter" : "Generate offer letter"}</h4><p>Enter the salary breakup. The approved offer letter template is filled automatically with the candidate&apos;s details, then the selected authority signature is applied before release.</p>{!offerDraft ? <OfferCompensationForm key={editingOffer ? "edit" : "new"} initial={terms?.salary && (!candidate.finalTerms || terms.salary.ctcAnnual === candidate.finalTerms.ctc) ? terms.salary : defaultOfferCompensation(candidate.finalTerms?.ctc ?? 500000)} currency={candidate.finalTerms?.currency ?? terms?.currency ?? "INR"} startDate={candidate.finalTerms?.joiningDate ?? terms?.startDate ?? ""} editing={editingOffer} onSubmit={generateOffer} onCancel={cancelEditingOffer}/> : <div><iframe className="offer-preview" title="Offer letter preview" sandbox="" srcDoc={renderOfferLetter(offerPreview ?? offerDraft)}/><h4>Choose signatory signature <b className="required-mark">*</b></h4><OfferSignatureSelector reviewer={reviewer} onChange={setOfferSignature}/><div className="post-interview-actions"><button className="secondary" type="button" onClick={() => setOfferDraft(null)}>Edit terms</button><button className="primary" type="button" disabled={!offerSignature} onClick={releaseOffer}>{offerSignature?.source === "manual" ? editingOffer ? "Sign & resend offer" : "Sign & release offer" : editingOffer ? "Apply signature & resend offer" : "Apply signature & release offer"}</button>{editingOffer && <button className="secondary" type="button" onClick={cancelEditingOffer}>Cancel edit</button>}</div></div>}</div>}
-    {process.compensation && <div className="post-interview-review"><div className="pi-section-head"><h4>Offer shared</h4>{process.offerLetter && <span>{process.offerLetter.reference}</span>}</div><OfferSharedSummary process={process}/><div className="doc-card-grid">{process.compensation.offerDocuments.map((file, index) => <article className="doc-card received" key={`${file.name}:${index}`}><div className="doc-card-file"><span className="doc-file-icon" aria-hidden="true">DOC</span><div><strong title={file.name}>{file.name}</strong><small>Offer letter {index + 1}</small></div><FileActions file={file}/></div></article>)}</div>{offerEditable && !editingOffer && <div className="post-interview-actions"><button className="secondary" type="button" onClick={startEditingOffer}>Edit & resend offer</button></div>}</div>}
+    {process.compensation && <div className="post-interview-review"><div className="pi-section-head"><h4>Offer shared</h4>{process.offerLetter && <span>{process.offerLetter.reference}</span>}</div><OfferSharedSummary process={process}/><div className="doc-card-grid">{process.compensation.offerDocuments.map((file, index) => <article className="doc-card received" key={`${file.name}:${index}`}><div className="doc-card-file"><span className="doc-file-icon" aria-hidden="true">DOC</span><div><strong title={file.name}>{file.name}</strong><small>Offer letter {index + 1}</small></div><FileActions file={process.offerLetter && file.type === "text/html" ? offerLetterFile(process.offerLetter) : file}/></div></article>)}</div>{offerEditable && !editingOffer && <div className="post-interview-actions"><button className="secondary" type="button" onClick={startEditingOffer}>Edit & resend offer</button></div>}</div>}
     {process.status === "Signed submitted" && <div className="post-interview-review"><div className="pi-section-head"><h4>Signed documents received</h4><span className="doc-chip">Awaiting your review</span></div>{process.acceptedAt && <p className="review-intro">Candidate accepted the offer on {new Date(process.acceptedAt).toLocaleString()}.</p>}{process.offerLetter?.candidateSignature && <div className="doc-card-signed review-signature"><img src={process.offerLetter.candidateSignature.image} alt="Candidate signature"/><div><strong>Signed by {process.offerLetter.candidateSignature.name} ({process.offerLetter.candidateSignature.method})</strong><small>{new Date(process.offerLetter.candidateSignature.signedAt).toLocaleString()} Â· digest {process.offerLetter.candidateSignature.digest.slice(0, 12)}â€¦</small></div></div>}<div className="doc-card-grid">{process.signedDocuments?.map((file, index) => <article className="doc-card received" key={`${file.name}:${index}`}><div className="doc-card-file"><span className="doc-file-icon" aria-hidden="true">DOC</span><div><strong title={file.name}>{file.name}</strong><small>Signed document {index + 1}</small></div><FileActions file={file}/></div></article>)}</div>{process.offerLetter?.candidateSignature && <iframe className="offer-preview" title="Signed offer letter" sandbox="" srcDoc={renderOfferLetter(process.offerLetter)}/>}<div className="review-decision"><section className="review-option approve"><h5>Signed offer is correct</h5><p>Verifying moves the candidate to Awaiting joining. Confirm Hired after they join.</p><button className="primary" type="button" onClick={() => { const at = new Date().toISOString(); save({ status: "Completed", completedAt: at, joiningOutcome: "Awaiting joining", joiningUpdatedAt: at }, `Signed offer verified by ${reviewer}`, { stage: "Awaiting joining", offer: candidate.offer ? { ...candidate.offer, status: "Accepted", updatedAt: at } : undefined }); }}>Verify signed offer</button></section><form className="review-option" onSubmit={requestSignedCorrection}><h5>Needs a correction</h5><label><span>Correction request</span><textarea name="correctionNote" placeholder="Explain what needs to be corrected"/></label><button className="secondary" type="submit">Request signed update</button></form></div></div>}
     {process.status === "Signed correction requested" && <p className="post-interview-alert">Awaiting corrected signed documents: {process.correctionNote}</p>}
     </div></details>

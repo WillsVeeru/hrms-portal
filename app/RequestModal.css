@@ -2,6 +2,40 @@
 .modal{display:flex;flex-direction:column;flex:none;width:min(550px,calc(100vw - 28px));max-height:92dvh;overflow:hidden;border:1px solid #ffffffdb;border-radius:22px;box-shadow:0 30px 90px #130b3b4d,0 2px 8px #130b3b1a}
 .modal.request-modal{width:min(760px,calc(100vw - 28px))}
 .modal.candidate-modal{width:min(720px,calc(100vw - 28px))}
+.candidate-modal .modal-intro{margin:0 0 18px;padding:13px 16px;border:1px solid #e9e0f3;border-radius:11px;background:#f9f6ff;color:#615271}
+.candidate-form-section{margin-bottom:14px;padding:19px 20px 20px;border:1px solid #e9e2f2;border-radius:14px;background:#fff;box-shadow:0 3px 12px #23113d05}
+.candidate-form-section:last-of-type{margin-bottom:0}
+.candidate-form-section-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:17px;padding-bottom:14px;border-bottom:1px solid #f0eaf5}
+.candidate-form-section-heading>span{display:grid;place-items:center;flex:none;width:33px;height:33px;border-radius:9px;background:#f0e8ff;color:#6826b8;font-size:12px;font-weight:750}
+.candidate-form-section-heading .form-section-title{margin:0;padding:0;border:0;color:#21134c;font-size:15px;line-height:1.25}
+.candidate-form-section-heading p{margin:5px 0 0;color:#8b7e99;font-size:12px;line-height:1.4}
+.candidate-modal .candidate-form-section .form-grid{gap:14px 16px}
+.candidate-modal .candidate-form-section .form-grid>.candidate-experience-field,.candidate-modal .candidate-form-section .form-grid>.skills-input{grid-column:1/-1}
+.candidate-modal .candidate-form-section .field{margin-bottom:0;color:#4b3c62;font-size:12px;font-weight:650}
+.candidate-modal .candidate-form-section>.field{margin-top:16px}
+.candidate-modal .candidate-form-section .field input,.candidate-modal .candidate-form-section .field textarea,.candidate-modal .candidate-form-section .custom-select-trigger{min-height:43px;border-radius:9px;background:#fff}
+.candidate-modal .candidate-form-section .field input[type=file]{height:auto;padding:13px;border:1px dashed #cdb8ea;background:#faf7ff;color:#675a7a}
+.candidate-modal .candidate-form-section .field input[type=file]::file-selector-button{margin-right:12px;padding:8px 12px;border:1px solid #d6c2f1;border-radius:7px;background:#fff;color:#6c2cb9;font:inherit;font-weight:650;cursor:pointer}
+.candidate-modal .candidate-form-section .form-hint{color:#8b7e99;font-size:11px;font-weight:400}
+@media(max-width:650px){.candidate-form-section{padding:16px}.candidate-form-section-heading{gap:10px}.candidate-modal .candidate-form-section .form-grid{grid-template-columns:1fr}}
+.modal.bulk-candidate-modal{width:min(760px,calc(100vw - 28px))}
+.bulk-import-intro{margin-bottom:18px;color:#6f637c;font-size:13px;line-height:1.6}
+.bulk-import-intro strong{color:#251448}
+.bulk-import-tools{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.bulk-import-tools input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.bulk-import-tools label{cursor:pointer}
+.bulk-import-tools label:focus-within{outline:2px solid var(--violet)}
+.bulk-candidate-modal .field textarea{width:100%;min-height:145px;margin-top:8px;padding:12px;resize:vertical;font-family:inherit;line-height:1.5}
+.bulk-import-summary{display:flex;gap:18px;align-items:center;margin:18px 0 10px;color:#6f637c;font-size:12px}
+.bulk-import-summary strong{color:#246a48}
+.bulk-import-preview{max-height:250px;overflow:auto;border:1px solid #e8e0f2;border-radius:10px}
+.bulk-import-preview table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}
+.bulk-import-preview th,.bulk-import-preview td{padding:10px 12px;border-bottom:1px solid #eee9f4}
+.bulk-import-preview th{position:sticky;top:0;background:#f8f4ff;color:#45325f}
+.bulk-import-preview p{padding:10px 12px;color:#80748f;font-size:12px}
+.bulk-import-issue{color:#ad3249}.bulk-import-ready{color:#237749}
+.bulk-import-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:17px;border-top:1px solid #eee9f4}
+.bulk-import-footer .primary:disabled{cursor:not-allowed;opacity:.5}
 .modal>header{position:relative;z-index:1;flex:none;padding:23px 30px;border-radius:21px 21px 0 0;background:radial-gradient(circle at 92% 0,#e9ddff 0,transparent 42%),linear-gradient(110deg,#fbfaff,#f4effc);border-bottom:1px solid #e9e1f2}
 .modal>header .eyebrow{margin-bottom:6px;color:#7954ab;font-size:10px;letter-spacing:1.5px}
 .modal>header h2{color:#251448;font-size:22px;letter-spacing:-.03em}
